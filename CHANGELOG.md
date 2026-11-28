@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [4.1.0] — 2026-11-28
+
+New user agents are detected faster and with far fewer objects, Client Hints and version checks are parsed once, and odd input no longer raises.
+
+**Faster**
+- A user agent Agentry has not seen before is detected 11% faster: the bot list is now only searched from the bytes where a known bot name can begin.
+- Checking the mobile prefixes is 14 times faster: they are grouped by first byte.
+- A new user agent allocates 31 objects instead of 58: platforms and devices it cannot match are skipped without being built. An app that reopens a built-in matcher's `match?` to accept more should add a subclass to the matcher list instead.
+- Client Hints are parsed once per set of headers: Windows 11 hints go from 59 to 14 objects and from about 20.7 to 8.2 µs, low-entropy hints from 27 to 7 objects.
+- Version checks reuse their parsed requirement and version: `chrome?(">= 100")` goes from 22 to 5 objects and from about 3.9 to 2 µs.
+
+**Fixed**
+- Changing the bot data in place now takes effect. A bot exception replaced in place is picked up at once. A bot, search engine or category keyword renamed in place is picked up by setting `Agentry.cache_size`, in `Agentry::Bot` and its subclasses, and a `Bot` object kept across the change answers again.
+- `safari?("!")` and other requirements RubyGems cannot compare answer false instead of raising. Requirements in UTF-16 or UTF-32, alone or in an Array, are read as UTF-8 instead of raising `Encoding::CompatibilityError`. A version check on a frozen browser or platform no longer raises `FrozenError`.
+- A Client Hints or Cloudflare header in UTF-16 is ignored like invalid UTF-8 instead of raising `Encoding::CompatibilityError`. A Client Hints value holding a NUL byte is now ignored instead of returned.
+
 ## [4.0.0] — 2026-11-22
 
 Agentry answers under its own name: `Agentry` instead of `Browser`, browser's names kept as deprecated aliases until 5.0.
@@ -142,7 +158,8 @@ First release, forked from browser 6.2.0 (`dd88933`). Same API: `gem "agentry"` 
 - A corpus of 20,328 user agents, with snapshot and diff scripts proving answers match upstream, and a
   request benchmark.
 
-[Unreleased]: https://github.com/levups/agentry/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/levups/agentry/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/levups/agentry/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/levups/agentry/compare/v3.1.2...v4.0.0
 [3.1.2]: https://github.com/levups/agentry/compare/v3.1.1...v3.1.2
 [3.1.1]: https://github.com/levups/agentry/compare/v3.1.0...v3.1.1
