@@ -240,8 +240,9 @@ Agentry.cache_size = 5_000 # 0 turns it off
 
 Most built-in browser, platform and device matchers (all but Chrome, Safari and the Unknown ones) are only tried on
 a user agent holding the pattern they look for, so a `match?` reopened, prepended or stubbed to accept more is not
-asked about the others. Subclass the matcher and put the subclass in its list instead, or stub with a user agent that
-holds the pattern.
+asked about the others. For a platform or a device, subclass the matcher and put the subclass in its list instead.
+A browser's `firefox?` and the like test its exact class, so a subclass would answer false: stub with a user agent
+that holds the pattern.
 
 A user agent or an `Accept-Language` header longer than 2048 bytes raises `Agentry::Error`. Both limits can be
 raised with `Agentry.user_agent_size_limit = 4096` and `Agentry.accept_language_size_limit = 4096`. An
