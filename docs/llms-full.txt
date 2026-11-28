@@ -238,8 +238,10 @@ The cache empties itself when it is full, and when `Agentry.matchers`, `Agentry:
 Agentry.cache_size = 5_000 # 0 turns it off
 ```
 
-A built-in browser, platform or device matcher is only tried on a user agent holding the pattern it looks for. To
-make one accept more, subclass it and put the subclass in its list instead of reopening its `match?`.
+Most built-in browser, platform and device matchers (all but Chrome, Safari and the Unknown ones) are only tried on
+a user agent holding the pattern they look for, so a `match?` reopened, prepended or stubbed to accept more is not
+asked about the others. Subclass the matcher and put the subclass in its list instead, or stub with a user agent that
+holds the pattern.
 
 A user agent or an `Accept-Language` header longer than 2048 bytes raises `Agentry::Error`. Both limits can be
 raised with `Agentry.user_agent_size_limit = 4096` and `Agentry.accept_language_size_limit = 4096`. An
@@ -910,6 +912,7 @@ Agentry 4 still answers to the names browser used: `require "browser"`, `require
 - **Names for bots.** 792 user agents that browser named `Generic Bot` get the name of their bot. No name browser gave changes.
 - **Client Hints in Rails.** The Rails helper and the middleware also read the Client Hints Chromium sends with every request. They only move an answer when they contradict the user agent: Chrome for Android asking for the desktop site becomes an Android tablet instead of a Linux desktop. Without the hints (`Agentry.new(user_agent, accept_language:)`, Safari, Firefox), nothing moves. See [Client Hints](https://levups.github.io/agentry/guide.html#client-hints).
 - **Nothing else.** No bot stops being one, and no browser, platform or device answer moves for a user agent alone. Test drivers (HeadlessChrome, Playwright, Puppeteer, Selenium) stay out of `bot?`, so the system tests of an app see what they saw.
+- **Reopened matchers.** Most built-in browser, platform and device matchers (all but Chrome, Safari and the Unknown ones) are only tried on a user agent holding the pattern they look for. A `match?` reopened, prepended or stubbed to accept more is not asked about the others: subclass the matcher and put the subclass in its list instead. See [Options](https://levups.github.io/agentry/guide.html#options).
 - **A cache, on by default.** Each process keeps the detection of its last 1,000 distinct user agents, about 1 MB. It empties itself when a matcher list or the bot list changes, so code that edits them keeps working.
 
 #### What you can add
