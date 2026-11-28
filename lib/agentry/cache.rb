@@ -15,9 +15,11 @@ module Agentry
     # A browser names 3 brands: a forged Sec-CH-UA naming dozens is parsed each time, so that an entry stays small.
     MAX_BRANDS_PER_CACHED_HINTS = 8
 
-    # The public lists apps change at runtime (the matchers, the bot exceptions): each change counts, so that checking
-    # them costs an integer comparison on every request instead of comparing every entry.
-    class List < Array
+    # Extends the public lists apps change at runtime (the matchers, the bot exceptions): each list counts its own
+    # changes, so that checking them costs an integer comparison per list on every request instead of comparing
+    # every entry. Extended rather than subclassed, they stay Arrays (instance_of?, YAML), and a copy (dup) is a
+    # plain Array again.
+    module CountedList
       # Every Array method that changes its receiver: CacheTest fails when a new Ruby adds one.
       MUTATORS = %i[
         << []= append clear collect! compact! concat delete delete_at delete_if fill filter! flatten! insert keep_if
@@ -26,12 +28,25 @@ module Agentry
       ].freeze
 
       MUTATORS.each do |name|
-        # Counted even when a block breaks out halfway, the list changed already.
+        # Counted even when a block breaks out halfway, the list changed already; a frozen list changed nothing.
         define_method(name) do |*arguments, **options, &block|
           super(*arguments, **options, &block)
         ensure
-          Cache.list_changed
+          @list_changes += 1 unless frozen?
         end
+      end
+
+      def self.extended(list)
+        list.instance_variable_set(:@list_changes, 0) unless list.frozen?
+      end
+
+      attr_reader :list_changes
+
+      # clone keeps the module: the clone counts its own changes from there.
+      private def initialize_copy(other)
+        super
+      ensure
+        @list_changes += 1 unless frozen?
       end
     end
 
@@ -42,8 +57,6 @@ module Agentry
     @gem_version_by_version = {}
     @client_hints_by_key = {}
     @generation = 0
-    @list_changes = 0
-    @seen_list_changes = 0
 
     def self.cached_detection(ua)
       generation
@@ -126,53 +139,52 @@ module Agentry
       nil
     end
 
-    # Moves when a List changes, when a list is replaced by another object (a
-    # stub, a reset), or when the bot list grows, shrinks or is replaced: a Hash
-    # keyed by keyword, compared by identity and size like Bot.keywords_pattern.
+    # Moves when a counted list changes, when a list is replaced by another
+    # object (a stub, a reset), or when the bot list grows, shrinks or is
+    # replaced: a Hash keyed by keyword, compared by identity and size like
+    # Bot.keywords_pattern.
     def self.generation
-      bots = Bot.bots
-      return @generation if @list_changes == @seen_list_changes && bots.equal?(@bots) && bots.size == @bots_size &&
-        lists_in_place?
+      return @generation if lists_unchanged?
 
-      changed
-    end
-
-    # Without a lock: an app may change a list from a signal handler, where Ruby refuses one.
-    def self.list_changed
-      @list_changes += 1
-    end
-
-    def self.changed
       @mutex.synchronize do
-        # Emptied before the lists are recorded as seen: a reader in between still finds them changed.
-        list_changes = @list_changes
+        # Another thread may have recorded the change meanwhile.
+        next @generation if lists_unchanged?
+
+        # Read before the cache is emptied: a list changed in between is found changed by the next call.
+        lists = remembered_lists
         @detection_by_user_agent.clear
-        generation = @generation += 1
-        @seen_list_changes = list_changes
-        @bots = Bot.bots
-        @bots_size = @bots.size
-        @browser_matchers = remembered(Agentry.matchers)
-        @platform_matchers = remembered(Platform.matchers)
-        @device_matchers = remembered(Device.matchers)
-        @bot_matchers = remembered(Bot.matchers)
-        @bot_exceptions = remembered(Bot.bot_exceptions)
-        generation
+        @generation += 1
+        @lists = lists
+        @generation
       end
     end
 
-    def self.lists_in_place?
-      in_place?(Agentry.matchers, @browser_matchers) && in_place?(Platform.matchers, @platform_matchers) &&
-        in_place?(Device.matchers, @device_matchers) && in_place?(Bot.matchers, @bot_matchers) &&
-        in_place?(Bot.bot_exceptions, @bot_exceptions)
+    def self.lists_unchanged?
+      lists = @lists
+      return false unless lists
+
+      bots = Bot.bots
+      bots.equal?(lists[0]) && bots.size == lists[1] &&
+        in_place?(Agentry.matchers, lists[2]) && in_place?(Platform.matchers, lists[3]) &&
+        in_place?(Device.matchers, lists[4]) && in_place?(Bot.matchers, lists[5]) &&
+        in_place?(Bot.bot_exceptions, lists[6])
     end
 
-    # A List counts its changes; any other Array put in its place is compared entry by entry.
+    def self.remembered_lists
+      bots = Bot.bots
+      [bots, bots.size, *[Agentry.matchers, Platform.matchers, Device.matchers, Bot.matchers, Bot.bot_exceptions]
+        .map { |list| remembered(list) }].freeze
+    end
+
+    # A counted list is remembered with its count of changes; any other Array put in its place is compared entry by
+    # entry.
     def self.remembered(list)
-      list.instance_of?(List) ? list : list.dup.freeze
+      (list.is_a?(CountedList) ? [list, list.list_changes] : [list.dup.freeze, nil]).freeze
     end
 
     def self.in_place?(list, remembered)
-      list.instance_of?(List) ? list.equal?(remembered) : list == remembered
+      changes = remembered[1]
+      changes ? list.equal?(remembered[0]) && list.list_changes == changes : list == remembered[0]
     end
 
     # The bot patterns first: a request between the two would cache an answer
@@ -197,6 +209,6 @@ module Agentry
       value_by_key[key] = value
     end
 
-    private_class_method :changed, :lists_in_place?, :remembered, :in_place?, :client_hints_key, :versioned, :store
+    private_class_method :lists_unchanged?, :remembered_lists, :remembered, :in_place?, :client_hints_key, :versioned, :store
   end
 end

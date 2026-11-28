@@ -118,7 +118,7 @@ module Agentry
   # Hold the list of browser matchers.
   # Order is important.
   def self.matchers
-    @matchers ||= Cache::List[
+    @matchers ||= [
       Nokia,
       UCBrowser,
       PhantomJS,
@@ -151,7 +151,7 @@ module Agentry
       Chrome,
       Safari,
       Unknown
-    ]
+    ].extend(Cache::CountedList)
   end
 
   # A pattern that every user agent a built-in browser matches also matches:

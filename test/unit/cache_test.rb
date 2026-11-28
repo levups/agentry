@@ -206,7 +206,7 @@ class CacheTest < Minitest::Test
   # What other Rubies add to Array, each checked to leave the array as it was. JRuby: copy_data and
   # copy_data_simple copy it into a Java array, dimensions reads its nesting, nitems counts its non-nil entries,
   # each_slice and resolve_feature_path read it. A method another Ruby adds that changes an array belongs in
-  # Cache::List::MUTATORS instead, or a change through it would leave cached answers stale.
+  # Cache::CountedList::MUTATORS instead, or a change through it would leave cached answers stale.
   ENGINE_ARRAY_READERS = {
     "jruby" => %i[copy_data copy_data_simple dimensions each_slice nitems resolve_feature_path]
   }.freeze
@@ -218,7 +218,7 @@ class CacheTest < Minitest::Test
 
     assert_predicate $?, :success?
     assert_includes ruby_methods, :push
-    assert_empty ruby_methods - Agentry::Cache::List::MUTATORS - ARRAY_READERS -
+    assert_empty ruby_methods - Agentry::Cache::CountedList::MUTATORS - ARRAY_READERS -
       ENGINE_ARRAY_READERS.fetch(RUBY_ENGINE, [])
   end
 
@@ -254,13 +254,17 @@ class CacheTest < Minitest::Test
     matcher = ->(ua, _browser) { ua.include?("trapped-script") }
     refute Agentry.new("trapped-script").bot?
 
-    previous_handler = Signal.trap("USR2") { Agentry::Bot.matchers << matcher }
+    handled = Queue.new
+    previous_handler = Signal.trap("USR2") do
+      Agentry::Bot.matchers << matcher
+      handled << true
+    end
     Process.kill("USR2", Process.pid)
-    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
-    sleep 0.01 until Agentry::Bot.matchers.include?(matcher) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    assert handled.pop(timeout: 10), "the signal was not handled"
     assert Agentry.new("trapped-script").bot?
   ensure
-    Signal.trap("USR2", previous_handler || "DEFAULT")
+    # Never DEFAULT while the signal may still be pending: it would end the test process.
+    Signal.trap("USR2", previous_handler || "IGNORE")
     Agentry::Bot.matchers.delete(matcher)
   end
 
@@ -278,20 +282,44 @@ class CacheTest < Minitest::Test
     Agentry.matchers.delete(frozen_browser)
   end
 
-  test "moves the generation on each change to a list" do
-    list = Agentry::Cache::List[3, 1, 2, nil, [4]]
+  test "detects again after each change to a list" do
+    exceptions = Agentry::Bot.bot_exceptions.dup
     arguments_by_method = {
-      :<< => [5], :[]= => [0, 5], :append => [5], :concat => [[5]], :delete => [5], :delete_at => [0], :fill => [5],
-      :insert => [0, 5], :prepend => [5], :push => [5], :replace => [[3]], :unshift => [5], :slice! => [0]
+      :<< => ["x"], :[]= => [0, "x"], :append => ["x"], :concat => [["x"]], :delete => ["x"], :delete_at => [0],
+      :fill => [0], :insert => [0, "x"], :prepend => ["x"], :push => ["x"], :replace => [["x"]], :unshift => ["x"],
+      :slice! => [0]
     }
 
-    Agentry::Cache::List::MUTATORS.each do |method|
-      generation = Agentry::Cache.generation
-      list.public_send(method, *arguments_by_method[method]) { |value| value }
+    Agentry::Cache::CountedList::MUTATORS.each do |method|
+      Agentry.new(Agentry["CHROME"])
+      Agentry::Bot.bot_exceptions.public_send(method, *arguments_by_method[method]) { 0 }
 
-      refute_equal generation, Agentry::Cache.generation, method
+      assert_nil Agentry::Cache.cached_detection(Agentry["CHROME"]), method
+      Agentry::Bot.bot_exceptions.replace(exceptions)
     end
-    assert_equal [1, 2, 3].shuffle(random: Random.new(1)), Agentry::Cache::List[1, 2, 3].shuffle!(random: Random.new(1))
+  ensure
+    Agentry::Bot.bot_exceptions.replace(exceptions)
+  end
+
+  test "keeps the public lists Arrays, and their copies plain Arrays" do
+    assert_instance_of Array, Agentry::Bot.bot_exceptions
+    assert_equal Agentry::Bot.bot_exceptions, YAML.safe_load(Agentry::Bot.bot_exceptions.to_yaml)
+    copy = Agentry::Platform.matchers.dup
+    Agentry.new(Agentry["CHROME"])
+
+    copy << CustomPlatform
+    refute_nil Agentry::Cache.cached_detection(Agentry["CHROME"])
+  end
+
+  test "counts no change to a frozen list" do
+    matchers = Agentry::Bot.matchers
+    Agentry::Bot.instance_variable_set(:@matchers, matchers.dup.extend(Agentry::Cache::CountedList).freeze)
+    Agentry.new(Agentry["CHROME"])
+
+    assert_raises(FrozenError) { Agentry::Bot.matchers << ->(*) { false } }
+    refute_nil Agentry::Cache.cached_detection(Agentry["CHROME"])
+  ensure
+    Agentry::Bot.instance_variable_set(:@matchers, matchers)
   end
 
   test "answers again when a bot exception is replaced in place" do

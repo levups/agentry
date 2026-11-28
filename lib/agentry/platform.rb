@@ -24,7 +24,7 @@ module Agentry
     # Hold the list of platform matchers.
     # Order is important.
     def self.matchers
-      @matchers ||= Cache::List[
+      @matchers ||= [
         AdobeAir,
         ChromeOS,
         WindowsMobile,
@@ -38,7 +38,7 @@ module Agentry
         Windows,
         Linux,
         Unknown
-      ]
+      ].extend(Cache::CountedList)
     end
 
     def initialize(ua, client_hints: nil)

@@ -29,7 +29,7 @@ module Agentry
     # Hold the list of device matchers.
     # Order is important.
     def self.matchers
-      @matchers ||= Cache::List[
+      @matchers ||= [
         Samsung,
         XboxOne,
         Xbox360,
@@ -50,7 +50,7 @@ module Agentry
         IpodTouch,
         Android,
         Unknown
-      ]
+      ].extend(Cache::CountedList)
     end
 
     def initialize(ua, platform: nil, client_hints: nil)
