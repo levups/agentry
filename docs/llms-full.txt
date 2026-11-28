@@ -238,6 +238,12 @@ The cache empties itself when it is full, and when `Agentry.matchers`, `Agentry:
 Agentry.cache_size = 5_000 # 0 turns it off
 ```
 
+Most built-in browser, platform and device matchers (all but Chrome, Safari and the Unknown ones) are only tried on
+a user agent holding the pattern they look for, so a `match?` reopened, prepended or stubbed to accept more is not
+asked about the others. For a platform or a device, subclass the matcher and put the subclass in its list instead.
+A browser's `firefox?` and the like test its exact class, so a subclass would answer false: stub with a user agent
+that holds the pattern.
+
 A user agent or an `Accept-Language` header longer than 2048 bytes raises `Agentry::Error`. Both limits can be
 raised with `Agentry.user_agent_size_limit = 4096` and `Agentry.accept_language_size_limit = 4096`. An
 `Accept-Language` header listing more than 32 languages is parsed on each request instead of cached, so that
@@ -906,7 +912,8 @@ Agentry 4 still answers to the names browser used: `require "browser"`, `require
 - **More bots, from the day you switch.** 600 user agents of the corpus that browser took for humans are bots for Agentry: AI crawlers and assistants (`meta-externalagent`, `Perplexity-User`, `Claude-User`), ad and SEO crawlers, monitors, feed readers, scanners. Analytics that leave bots out count fewer visitors from that day, and anything gated by `bot?` (a session, a captcha, a cache) treats them as bots. Note the date of the switch next to your traffic charts. [Coverage per category](https://levups.github.io/agentry/bots.html#coverage).
 - **Names for bots.** 792 user agents that browser named `Generic Bot` get the name of their bot. No name browser gave changes.
 - **Client Hints in Rails.** The Rails helper and the middleware also read the Client Hints Chromium sends with every request. They only move an answer when they contradict the user agent: Chrome for Android asking for the desktop site becomes an Android tablet instead of a Linux desktop. Without the hints (`Agentry.new(user_agent, accept_language:)`, Safari, Firefox), nothing moves. See [Client Hints](https://levups.github.io/agentry/guide.html#client-hints).
-- **Nothing else.** No bot stops being one, and no browser, platform or device answer moves for a user agent alone. Test drivers (HeadlessChrome, Playwright, Puppeteer, Selenium) stay out of `bot?`, so the system tests of an app see what they saw.
+- **Reopened matchers.** Most built-in browser, platform and device matchers (all but Chrome, Safari and the Unknown ones) are only tried on a user agent holding the pattern they look for. A `match?` reopened, prepended or stubbed to accept more is not asked about the others. For a platform or a device, subclass the matcher and put the subclass in its list instead; a browser's `firefox?` and the like test its exact class, so stub it with a user agent that holds the pattern.
+- **Nothing else.** Apart from those, no bot stops being one, and no browser, platform or device answer moves for a user agent alone. Test drivers (HeadlessChrome, Playwright, Puppeteer, Selenium) stay out of `bot?`, so the system tests of an app see what they saw.
 - **A cache, on by default.** Each process keeps the detection of its last 1,000 distinct user agents, about 1 MB. It empties itself when a matcher list or the bot list changes, so code that edits them keeps working.
 
 #### What you can add
@@ -1004,7 +1011,7 @@ Ruby 4.0.9, Apple M4 Max, measured on 2026-11-04: browser 6.2.0 at `dd88933`, Ag
 
 **Bots in one walk.** browser matches the user agent against its bot list one entry at a time. Agentry walks a byte trie of the list, five times longer since the weekly sync, once per user agent, and the built-in bot matchers no longer build a second `Agentry` object for the same user agent.
 
-**Less work on a new user agent.** `Agentry.new` skips, unbuilt, a browser whose required pattern fails, and platform and device matchers are built only when a request asks for them.
+**Less work on a new user agent.** `Agentry.new` skips, unbuilt, a browser whose required pattern fails, platforms and devices do the same, and platform and device matchers are built only when a request asks for them.
 
 ### Reproduce
 

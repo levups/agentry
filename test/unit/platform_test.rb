@@ -235,4 +235,18 @@ class PlatformTest < Minitest::Test
 
     assert platform.unknown?
   end
+
+  test "a subclass of a built-in platform in its list accepts more than the built-in" do
+    wider_linux = Class.new(Agentry::Platform::Linux) do
+      def match?
+        super || ua.include?("X11")
+      end
+    end
+    matchers = Agentry::Platform.matchers.dup
+    Agentry::Platform.matchers[Agentry::Platform.matchers.index(Agentry::Platform::Linux)] = wider_linux
+
+    assert_equal :linux, Agentry::Platform.new("Mozilla/5.0 (X11; FreeBSD amd64)").id
+  ensure
+    Agentry::Platform.matchers.replace(matchers)
+  end
 end
