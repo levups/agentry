@@ -914,7 +914,7 @@ Agentry 4 still answers to the names browser used: `require "browser"`, `require
 - **Client Hints in Rails.** The Rails helper and the middleware also read the Client Hints Chromium sends with every request. They only move an answer when they contradict the user agent: Chrome for Android asking for the desktop site becomes an Android tablet instead of a Linux desktop. Without the hints (`Agentry.new(user_agent, accept_language:)`, Safari, Firefox), nothing moves. See [Client Hints](https://levups.github.io/agentry/guide.html#client-hints).
 - **Reopened matchers.** Most built-in browser, platform and device matchers (all but Chrome, Safari and the Unknown ones) are only tried on a user agent holding the pattern they look for. A `match?` reopened, prepended or stubbed to accept more is not asked about the others. For a platform or a device, subclass the matcher and put the subclass in its list instead; a browser's `firefox?` and the like test its exact class, so stub it with a user agent that holds the pattern.
 - **Nothing else.** Apart from those, no bot stops being one, and no browser, platform or device answer moves for a user agent alone. Test drivers (HeadlessChrome, Playwright, Puppeteer, Selenium) stay out of `bot?`, so the system tests of an app see what they saw.
-- **A cache, on by default.** Each process keeps the detection of its last 1,000 distinct user agents, about 1 MB. It empties itself when a matcher list or the bot list changes, so code that edits them keeps working.
+- **A cache, on by default.** Each process keeps the detection of its last 1,000 distinct user agents, and the last 1,000 Accept-Language headers, sets of Client Hints, requirements and versions: about 1 MB, up to 8 MB under forged Client Hints. It empties itself when a matcher list or the bot list changes, so code that edits them keeps working.
 
 #### What you can add
 
@@ -1007,7 +1007,7 @@ Ruby 4.0.9, Apple M4 Max, measured on 2026-11-04: browser 6.2.0 at `dd88933`, Ag
 
 ### Why it is faster
 
-**A cache per user agent.** Every answer but Accept-Language depends on the user agent alone. Each process keeps, for the last 1,000 distinct user agents, the browser class `Agentry.new` chose, the platform, the device and the bot answers, computed lazily; the last 1,000 Accept-Language headers are parsed once too. About 1 KB per user agent, so 1 MB per worker. `Agentry.cache_size` changes the size, `0` turns it off, and changing a matcher list or the bot list empties it.
+**A cache per user agent.** Every answer but Accept-Language depends on the user agent alone. Each process keeps, for the last 1,000 distinct user agents, the browser class `Agentry.new` chose, the platform, the device and the bot answers, computed lazily; the last 1,000 Accept-Language headers, sets of Client Hints, and requirements and versions compared are parsed once too. About 1 KB per user agent and up to 7 KB per forged set of hints, so 1 MB per worker, up to 8 MB under forged hints. `Agentry.cache_size` changes the size, `0` turns it off, and changing a matcher list or the bot list empties it.
 
 **Bots in one walk.** browser matches the user agent against its bot list one entry at a time. Agentry walks a byte trie of the list, five times longer since the weekly sync, once per user agent, and the built-in bot matchers no longer build a second `Agentry` object for the same user agent.
 
