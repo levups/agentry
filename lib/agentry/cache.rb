@@ -3,10 +3,38 @@
 module Agentry
   # The detections of the last user agents, the parsed Accept-Language
   # headers, Client Hints and the versions compared, shared by the threads
-  # of a process. Reads take no lock: under the GVL a Hash read is atomic,
-  # and a thread that misses detects again. Writes do, for the Rubies
-  # without a GVL.
+  # of a process. Writes take the lock; on CRuby reads don't: under the GVL a
+  # Hash read is atomic, and a thread that misses detects again.
   module Cache
+    # JRuby and TruffleRuby run threads in parallel: a Hash read racing an
+    # insert or a clear may raise or miss, so their reads lock each table.
+    # Only [] runs outside the writers' lock: size and to_a need no lock here.
+    class LockedHash < Hash
+      def initialize
+        super
+        @lock = Mutex.new
+      end
+
+      def [](key)
+        @lock.synchronize { super }
+      end
+
+      def []=(key, value)
+        @lock.synchronize { super }
+      end
+
+      def clear
+        @lock.synchronize { super }
+      end
+    end
+
+    TABLE = (RUBY_ENGINE == "ruby") ? Hash : LockedHash
+    private_constant :LockedHash, :TABLE
+
+    def self.table
+      TABLE.new
+    end
+
     # Far more than a browser sends. A longer list is parsed again each time: 2 KB of "a,a,a" makes a thousand
     # objects, and a thousand such headers would hold 100 MB.
     MAX_LANGUAGES_PER_CACHED_HEADER = 32
@@ -16,11 +44,11 @@ module Agentry
     MAX_BRANDS_PER_CACHED_HINTS = 8
 
     @mutex = Mutex.new
-    @detection_by_user_agent = {}
-    @languages_by_header = {}
-    @requirement_by_string = {}
-    @gem_version_by_version = {}
-    @client_hints_by_key = {}
+    @detection_by_user_agent = table
+    @languages_by_header = table
+    @requirement_by_string = table
+    @gem_version_by_version = table
+    @client_hints_by_key = table
     @generation = 0
 
     def self.cached_detection(ua)
@@ -48,7 +76,7 @@ module Agentry
     end
 
     # Only a String of class String, keyed by its interned copy: a subclass may read itself its own way (to_str),
-    # and would compare in Ruby, where another thread may grow the Hash halfway through a lookup that takes no lock.
+    # and would compare in Ruby, where another thread may grow the Hash halfway through a lookup (lock-free on CRuby).
     def self.versioned(value_by_version, version, freeze: false)
       return yield unless version.instance_of?(String) && version.bytesize <= MAX_CACHED_VERSION_BYTES &&
         Agentry.cache_size.positive?
@@ -91,11 +119,9 @@ module Agentry
       @mutex.synchronize { store(@client_hints_by_key, key, client_hints) }
     end
 
-    # One String made here, never the caller's: a lookup by it compares keys
-    # in C, which no other thread interrupts, where an Array, a nil or a
-    # String with a class of its own calls eql? in Ruby while a writer may grow
-    # the Hash. The values hold no NUL byte (ClientHints.header_values), so
-    # two sets that parse apart never join alike. Values in two encodings that
+    # One String made here, never the caller's: CRuby's lock-free lookup compares it in C, uninterrupted, where an
+    # Array, a nil or a String subclass calls eql? in Ruby while a writer may grow the Hash. The values hold no NUL
+    # byte (ClientHints.header_values), so two sets that parse apart never join alike. Values in two encodings that
     # can't join are not kept.
     def self.client_hints_key(values)
       values.join("\0")
@@ -165,7 +191,7 @@ module Agentry
       value_by_key[key] = value
     end
 
-    private_class_method :lists_unchanged?, :remember_lists,
+    private_class_method :table, :lists_unchanged?, :remember_lists,
       :current_detection_by_user_agent, :client_hints_key, :versioned, :store
   end
 end
