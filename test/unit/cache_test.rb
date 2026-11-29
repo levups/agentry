@@ -376,6 +376,89 @@ class CacheTest < Minitest::Test
     end
   end
 
+  CACHE_TABLES = %i[@detection_by_user_agent @languages_by_header @requirement_by_string @gem_version_by_version
+    @client_hints_by_key].freeze
+
+  def read_caches_while_filling_and_emptying_them
+    pattern_by_list = Agentry::Bot.instance_variable_get(:@pattern_by_list)
+    user_agents = Agentry.user_agents.values
+    requests = user_agents.each_with_index.map do |user_agent, index|
+      headers = {"HTTP_SEC_CH_UA_PLATFORM" => %("Windows"), "HTTP_SEC_CH_UA_PLATFORM_VERSION" => %("#{index}.0.0")}
+      [user_agent, "fr-FR,en;q=0.#{index}", headers, "#{index % 200}.0"]
+    end
+    answers = ->((user_agent, accept_language, headers, version)) do
+      browser = Agentry.new(user_agent, accept_language:, headers:)
+      [browser.id, browser.full_version, browser.chrome?(">= #{version}"), browser.bot?, browser.bot.search_engine?,
+        browser.platform.id, browser.device.id, browser.accept_language.map(&:full),
+        browser.client_hints.platform_version]
+    end
+    Agentry.cache_size = 0
+    expected = requests.map(&answers)
+    Agentry.cache_size = 8
+
+    readers = Array.new(8) do |offset|
+      Thread.new { Array.new(2) { requests.rotate(offset * 37).map(&answers).rotate(-offset * 37) } }
+    end
+    # Lists of their own, past the 64 kept, so that the keyword pattern table grows and empties meanwhile.
+    writer = Thread.new do
+      while readers.any?(&:alive?)
+        65.times { |index| Agentry::Bot.keywords_pattern(["writer#{index}"]) }
+        Thread.pass
+      end
+    end
+
+    readers.each do |reader|
+      reader.value.each { |actual| assert_equal expected, actual }
+    end
+    writer.join
+  ensure
+    [*readers, writer].compact.each(&:kill).each(&:join)
+    Agentry::Bot.instance_variable_set(:@pattern_by_list, pattern_by_list)
+  end
+
+  test "reads every cache from threads that fill and empty it" do
+    read_caches_while_filling_and_emptying_them
+  end
+
+  test "reads every cache from threads that fill and empty it, with the tables JRuby and TruffleRuby use" do
+    locked_hash = Agentry::Cache.const_get(:LockedHash)
+    table_by_name = CACHE_TABLES.to_h { |name| [name, Agentry::Cache.instance_variable_get(name)] }
+    pattern_by_list = Agentry::Bot.instance_variable_get(:@pattern_by_list)
+    table_by_name.each_key { |name| Agentry::Cache.instance_variable_set(name, locked_hash.new) }
+    Agentry::Bot.instance_variable_set(:@pattern_by_list, locked_hash.new.compare_by_identity)
+
+    read_caches_while_filling_and_emptying_them
+  ensure
+    table_by_name&.each { |name, table| Agentry::Cache.instance_variable_set(name, table) }
+    Agentry::Bot.instance_variable_set(:@pattern_by_list, pattern_by_list)
+  end
+
+  test "JRuby and TruffleRuby get the locked tables, Bot's keyword patterns included" do
+    locked_hash = Agentry::Cache.const_get(:LockedHash)
+
+    assert_equal Hash, Agentry::Cache.send(:table_class, "ruby")
+    assert_equal locked_hash, Agentry::Cache.send(:table_class, "jruby")
+    assert_equal locked_hash, Agentry::Cache.send(:table_class, "truffleruby")
+    Agentry::Bot.keywords_pattern(["alice"])
+    assert_instance_of Agentry::Cache.const_get(:TABLE), Agentry::Bot.instance_variable_get(:@pattern_by_list)
+  end
+
+  test "the tables JRuby and TruffleRuby use read, write and clear under their lock" do
+    table = Agentry::Cache.const_get(:LockedHash).new
+    lock = table.instance_variable_get(:@lock)
+
+    [-> { table[:alice] }, -> { table[:alice] = 1 }, -> { table.clear }].each do |call|
+      lock.lock
+      waiter = Thread.new(&call)
+      refute waiter.join(0.05), "the table did not wait for its lock"
+      lock.unlock
+      assert waiter.join(5)
+    ensure
+      lock.unlock if lock.owned?
+    end
+    assert_empty table
+  end
+
   test "skips a browser, platform or device only when its match? could not be true" do
     corpus = File.foreach(Agentry.root.join("corpus/user_agents.txt"),
       chomp: true)
