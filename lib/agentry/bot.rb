@@ -46,9 +46,8 @@ module Agentry
     end
 
     # Builds and Agentry.cache_size='s rebuild hold this lock, shared with the
-    # subclasses, and check again under it; reads never take it: off CRuby a
-    # pattern read takes only its table's lock, and the trie is never changed
-    # once built.
+    # subclasses, and check again under it; reads never take it (off CRuby a
+    # pattern read takes its table's lock; a built trie never changes).
     # Each class keeps what it built, freed with the class.
     KEYWORDS_LOCK = Mutex.new
     # Lists an app builds on each call would pile up.

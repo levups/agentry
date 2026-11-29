@@ -28,7 +28,11 @@ module Agentry
       end
     end
 
-    TABLE = (RUBY_ENGINE == "ruby") ? Hash : LockedHash
+    def self.table_class(engine)
+      (engine == "ruby") ? Hash : LockedHash
+    end
+
+    TABLE = table_class(RUBY_ENGINE)
     private_constant :LockedHash, :TABLE
 
     def self.table
@@ -191,7 +195,7 @@ module Agentry
       value_by_key[key] = value
     end
 
-    private_class_method :table, :lists_unchanged?, :remember_lists,
+    private_class_method :table, :table_class, :lists_unchanged?, :remember_lists,
       :current_detection_by_user_agent, :client_hints_key, :versioned, :store
   end
 end

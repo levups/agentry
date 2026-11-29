@@ -376,7 +376,11 @@ class CacheTest < Minitest::Test
     end
   end
 
+  CACHE_TABLES = %i[@detection_by_user_agent @languages_by_header @requirement_by_string @gem_version_by_version
+    @client_hints_by_key].freeze
+
   def read_caches_while_filling_and_emptying_them
+    pattern_by_list = Agentry::Bot.instance_variable_get(:@pattern_by_list)
     user_agents = Agentry.user_agents.values
     requests = user_agents.each_with_index.map do |user_agent, index|
       headers = {"HTTP_SEC_CH_UA_PLATFORM" => %("Windows"), "HTTP_SEC_CH_UA_PLATFORM_VERSION" => %("#{index}.0.0")}
@@ -409,6 +413,7 @@ class CacheTest < Minitest::Test
     writer.join
   ensure
     [*readers, writer].compact.each(&:kill).each(&:join)
+    Agentry::Bot.instance_variable_set(:@pattern_by_list, pattern_by_list)
   end
 
   test "reads every cache from threads that fill and empty it" do
@@ -417,8 +422,7 @@ class CacheTest < Minitest::Test
 
   test "reads every cache from threads that fill and empty it, with the tables JRuby and TruffleRuby use" do
     locked_hash = Agentry::Cache.const_get(:LockedHash)
-    table_by_name = Agentry::Cache.instance_variables.to_h { |name| [name, Agentry::Cache.instance_variable_get(name)] }
-      .select { |_name, table| table.is_a?(Hash) }
+    table_by_name = CACHE_TABLES.to_h { |name| [name, Agentry::Cache.instance_variable_get(name)] }
     pattern_by_list = Agentry::Bot.instance_variable_get(:@pattern_by_list)
     table_by_name.each_key { |name| Agentry::Cache.instance_variable_set(name, locked_hash.new) }
     Agentry::Bot.instance_variable_set(:@pattern_by_list, locked_hash.new.compare_by_identity)
@@ -427,6 +431,16 @@ class CacheTest < Minitest::Test
   ensure
     table_by_name&.each { |name, table| Agentry::Cache.instance_variable_set(name, table) }
     Agentry::Bot.instance_variable_set(:@pattern_by_list, pattern_by_list)
+  end
+
+  test "JRuby and TruffleRuby get the locked tables, Bot's keyword patterns included" do
+    locked_hash = Agentry::Cache.const_get(:LockedHash)
+
+    assert_equal Hash, Agentry::Cache.send(:table_class, "ruby")
+    assert_equal locked_hash, Agentry::Cache.send(:table_class, "jruby")
+    assert_equal locked_hash, Agentry::Cache.send(:table_class, "truffleruby")
+    Agentry::Bot.keywords_pattern(["alice"])
+    assert_instance_of Agentry::Cache.const_get(:TABLE), Agentry::Bot.instance_variable_get(:@pattern_by_list)
   end
 
   test "the tables JRuby and TruffleRuby use read, write and clear under their lock" do
