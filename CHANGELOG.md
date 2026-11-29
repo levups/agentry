@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [4.1.1] — 2026-11-29
+
+Agentry's caches are now safe to read from parallel threads on JRuby and TruffleRuby.
+
+**Fixed**
+- On JRuby and TruffleRuby, a lookup in one of Agentry's caches no longer races another thread filling or emptying it, which could raise or miss. CRuby reads the caches exactly as before.
+
 ## [4.1.0] — 2026-11-28
 
 New user agents are detected faster and with far fewer objects, Client Hints and version checks are parsed once, and odd input no longer raises.
@@ -158,7 +165,8 @@ First release, forked from browser 6.2.0 (`dd88933`). Same API: `gem "agentry"` 
 - A corpus of 20,328 user agents, with snapshot and diff scripts proving answers match upstream, and a
   request benchmark.
 
-[Unreleased]: https://github.com/levups/agentry/compare/v4.1.0...HEAD
+[Unreleased]: https://github.com/levups/agentry/compare/v4.1.1...HEAD
+[4.1.1]: https://github.com/levups/agentry/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/levups/agentry/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/levups/agentry/compare/v3.1.2...v4.0.0
 [3.1.2]: https://github.com/levups/agentry/compare/v3.1.1...v3.1.2
