@@ -13,6 +13,7 @@ permissions: {}
 # Resolved afresh, like CI's bundle: Bundler 4.1 takes no gem version under a week old (see ci.yml).
 env:
   BUNDLE_COOLDOWN: ${{ vars.BUNDLE_COOLDOWN || 7 }}
+  BUNDLER_VERSION: 4.1.1
 
 # Two syncs at once would push the same bot-sync branch.
 concurrency:
@@ -40,12 +41,21 @@ jobs:
           repository: fnando/browser
           ref: dd8893395248594ca0e4b6a3fbd221f36989b15b
           path: upstream
-      - name: Set up Ruby
+      - name: Set up Ruby and Bundler
         uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
         with:
           ruby-version: "4.0"
-          bundler: 4.1.0
+          bundler: ${{ env.BUNDLER_VERSION }}
+        env:
+          BUNDLE_COOLDOWN: "0"
+      - name: Install the gems
+        uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
+        with:
+          ruby-version: "4.0"
+          bundler: none
           bundler-cache: true
+        env:
+          BUNDLER_VERSION: 4.1.1
       # One step per source.
       - name: Sync the user agents
         run: ruby script/sync_bots.rb 2> >(tee "$RUNNER_TEMP/skipped.txt" >&2)
