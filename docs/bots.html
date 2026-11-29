@@ -135,6 +135,7 @@
         <p>To start from nothing, <code>Agentry::Bot.matchers.clear</code>; to get the built-in ones back, <code>Agentry::Bot.matchers.concat(Agentry::Bot.default_matchers)</code>. To restore browser 2’s detection, remove the keyword and empty user agent matchers:</p>
 <pre><code class="language-ruby"><span class="no">Agentry</span><span class="o">::</span><span class="no">Bot</span><span class="p">.</span><span class="nf">matchers</span><span class="p">.</span><span class="nf">delete</span><span class="p">(</span><span class="no">Agentry</span><span class="o">::</span><span class="no">Bot</span><span class="o">::</span><span class="no">KeywordMatcher</span><span class="p">)</span>
 <span class="no">Agentry</span><span class="o">::</span><span class="no">Bot</span><span class="p">.</span><span class="nf">matchers</span><span class="p">.</span><span class="nf">delete</span><span class="p">(</span><span class="no">Agentry</span><span class="o">::</span><span class="no">Bot</span><span class="o">::</span><span class="no">EmptyUserAgentMatcher</span><span class="p">)</span></code></pre>
+        <p>Change the matchers and the bot lists while the app boots, in an initializer, before any thread detects a user agent. Every detection reads them without a lock, so a change made while requests run can raise or go unseen, above all on JRuby and TruffleRuby, whose threads run in parallel. Agentry’s own caches are safe to share between threads on every Ruby.</p>
       </div>
     </section>
 
