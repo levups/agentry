@@ -130,6 +130,11 @@ Agentry::Bot.matchers << ->(ua, _browser) { ua.match?(/externalhit/i) }
 [Bots page](https://levups.github.io/agentry/bots.html#matchers) shows how to remove the built-in matchers or go
 back to the detection of browser 2.x.
 
+Change these lists while the app boots, in an initializer, before any thread detects a user agent. Every
+detection reads them without a lock, so a change made while requests run can raise or go unseen, above all on
+JRuby and TruffleRuby, whose threads run in parallel. Agentry's own caches are safe to share between threads
+on every Ruby.
+
 ### Verified crawlers
 
 Anyone can send `Googlebot` as their user agent. Google, Bing, OpenAI, Apple, Perplexity and DuckDuckGo publish the
