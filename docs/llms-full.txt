@@ -22,11 +22,11 @@ since June 2025. It has the same methods under its own name, `Agentry` instead o
 answers to the old names, so code written for browser runs on it as it is (see
 [Switching from browser](https://github.com/levups/agentry#switching-from-browser)). Here is what is different:
 
-- It answers in 25 µs per request instead of 126 µs with browser 6.2.0, and in 2 µs for a user agent the process
-  has seen before (Ruby 4.0.9 with YJIT, see [Performance](https://github.com/levups/agentry#performance)).
-- Its list of bots is updated every week. Of the 882 crawler user agents added to
+- It answers in 17 µs per request instead of 110 µs with browser 6.2.0, and in 1.7 µs for a user agent the process
+  has seen before (Ruby 4.0.10 with YJIT, see [Performance](https://github.com/levups/agentry#performance)).
+- Its list of bots is updated every week. Of the 883 crawler user agents added to
   [crawler-user-agents](https://github.com/monperrus/crawler-user-agents) since 2024 (test drivers and scanners
-  left out), browser misses 353 and Agentry 11.
+  left out), browser misses 354 and Agentry 11.
 - It says what kind of bot sent the request: an AI crawler, a search engine, an assistant fetching a page for a
   person, a vulnerability scanner.
 - It can check that a request claiming to be Googlebot, Bingbot or GPTBot comes from the IP addresses Google,
@@ -304,12 +304,12 @@ the table above, then put `gem "browser"` back. The
 
 `bench/request.rb` asks what a web request typically asks (name, version, `bot?`, platform, device,
 accept-language) over 2,000 distinct user agents of the corpus and over 20 repeated ones, and keeps the median of 7
-runs. On Ruby 4.0.9 with YJIT:
+runs. On Ruby 4.0.10 with YJIT:
 
 | Per request | browser 6.2.0 | Agentry |
 |---|---:|---:|
-| A new user agent | 126 µs, 245 objects | 25 µs, 52 objects |
-| A user agent seen before | 114 µs, 217 objects | 2 µs, 12 objects |
+| A new user agent | 110 µs, 245 objects | 17 µs, 23 objects |
+| A user agent seen before | 102 µs, 217 objects | 1.7 µs, 7 objects |
 
 The [benchmarks page](https://levups.github.io/agentry/benchmarks.html) has the runs without YJIT, the machine, and
 why Agentry is faster. To run them again:
@@ -1001,14 +1001,14 @@ One benchmark, the shape of a web request, run against browser and Agentry, with
 
 ### Per request
 
-Ruby 4.0.9, Apple M4 Max, measured on 2026-11-04: browser 6.2.0 at `dd88933`, Agentry 1.0.0 at `e8bdc86`. Each figure is the median of 7 runs.
+Ruby 4.0.10, Apple M5 Max, measured on 2026-11-29: browser 6.2.0 at `dd88933`, Agentry 4.1.1 at `4601f1f`. Each figure is the median of 7 runs.
 
-| User agents | JIT | browser 6.2.0 µs | Agentry 1.0.0 µs | Faster | Objects |
+| User agents | JIT | browser 6.2.0 µs | Agentry 4.1.1 µs | Faster | Objects |
 | --- | --- | --- | --- | --- | --- |
-| 2000 distinct user agents | YJIT | 125.84 | 25.36 | 5.0× | 245 → 52 |
-| 20 user agents, repeated | YJIT | 114.02 | 2.01 | 56.7× | 217 → 12 |
-| 2000 distinct user agents | none | 141.73 | 42.05 | 3.4× | 245 → 52 |
-| 20 user agents, repeated | none | 133.64 | 3.79 | 35.3× | 217 → 12 |
+| 2000 distinct user agents | YJIT | 109.67 | 16.93 | 6.5× | 245 → 23 |
+| 20 user agents, repeated | YJIT | 101.77 | 1.74 | 58.5× | 217 → 7 |
+| 2000 distinct user agents | none | 129.14 | 27.27 | 4.7× | 245 → 23 |
+| 20 user agents, repeated | none | 115.75 | 3.18 | 36.4× | 217 → 7 |
 
 `bench/request.rb` asks each user agent what a web request asks: the browser’s name and full version, `bot?` and the bot’s name, the platform’s name and version, `device.mobile?`, `device.tablet?` and the first accepted language. It runs over 2,000 distinct user agents sampled from [the corpus](https://levups.github.io/agentry/bots.html#corpus), more than the cache holds, so that row measures a user agent seen for the first time; then over 20 of them repeated, as a site’s regular visitors are.
 

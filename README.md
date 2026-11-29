@@ -22,11 +22,11 @@ since June 2025. It has the same methods under its own name, `Agentry` instead o
 answers to the old names, so code written for browser runs on it as it is (see
 [Switching from browser](#switching-from-browser)). Here is what is different:
 
-- It answers in 25 µs per request instead of 126 µs with browser 6.2.0, and in 2 µs for a user agent the process
-  has seen before (Ruby 4.0.9 with YJIT, see [Performance](#performance)).
-- Its list of bots is updated every week. Of the 882 crawler user agents added to
+- It answers in 17 µs per request instead of 110 µs with browser 6.2.0, and in 1.7 µs for a user agent the process
+  has seen before (Ruby 4.0.10 with YJIT, see [Performance](#performance)).
+- Its list of bots is updated every week. Of the 883 crawler user agents added to
   [crawler-user-agents](https://github.com/monperrus/crawler-user-agents) since 2024 (test drivers and scanners
-  left out), browser misses 353 and Agentry 11.
+  left out), browser misses 354 and Agentry 11.
 - It says what kind of bot sent the request: an AI crawler, a search engine, an assistant fetching a page for a
   person, a vulnerability scanner.
 - It can check that a request claiming to be Googlebot, Bingbot or GPTBot comes from the IP addresses Google,
@@ -304,12 +304,12 @@ the table above, then put `gem "browser"` back. The
 
 `bench/request.rb` asks what a web request typically asks (name, version, `bot?`, platform, device,
 accept-language) over 2,000 distinct user agents of the corpus and over 20 repeated ones, and keeps the median of 7
-runs. On Ruby 4.0.9 with YJIT:
+runs. On Ruby 4.0.10 with YJIT:
 
 | Per request | browser 6.2.0 | Agentry |
 |---|---:|---:|
-| A new user agent | 126 µs, 245 objects | 25 µs, 52 objects |
-| A user agent seen before | 114 µs, 217 objects | 2 µs, 12 objects |
+| A new user agent | 110 µs, 245 objects | 17 µs, 23 objects |
+| A user agent seen before | 102 µs, 217 objects | 1.7 µs, 7 objects |
 
 The [benchmarks page](https://levups.github.io/agentry/benchmarks.html) has the runs without YJIT, the machine, and
 why Agentry is faster. To run them again:
