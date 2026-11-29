@@ -45,14 +45,14 @@
     <section id="request" aria-labelledby="request-title">
       <h2 id="request-title">Per request</h2>
       <!-- render:benchmarks -->
-      <p class="note">Ruby 4.0.9, Apple M4 Max, measured on 2026-11-04: browser 6.2.0 at <code>dd88933</code>, Agentry 1.0.0 at <code>e8bdc86</code>. Each figure is the median of 7 runs.</p>
+      <p class="note">Ruby 4.0.10, Apple M5 Max, measured on 2026-11-29: browser 6.2.0 at <code>dd88933</code>, Agentry 4.1.1 at <code>4601f1f</code>. Each figure is the median of 7 runs.</p>
       <div class="table-scroll"><table class="options">
-      <thead><tr><th scope="col">User agents</th><th scope="col">JIT</th><th scope="col" class="number">browser 6.2.0 µs</th><th scope="col" class="number">Agentry 1.0.0 µs</th><th scope="col" class="number">Faster</th><th scope="col" class="number">Objects</th></tr></thead>
+      <thead><tr><th scope="col">User agents</th><th scope="col">JIT</th><th scope="col" class="number">browser 6.2.0 µs</th><th scope="col" class="number">Agentry 4.1.1 µs</th><th scope="col" class="number">Faster</th><th scope="col" class="number">Objects</th></tr></thead>
       <tbody>
-      <tr><td>2000 distinct user agents</td><td>YJIT</td><td class="number">125.84</td><td class="number">25.36</td><td class="number">5.0×</td><td class="number">245 → 52</td></tr>
-      <tr><td>20 user agents, repeated</td><td>YJIT</td><td class="number">114.02</td><td class="number">2.01</td><td class="number">56.7×</td><td class="number">217 → 12</td></tr>
-      <tr><td>2000 distinct user agents</td><td>none</td><td class="number">141.73</td><td class="number">42.05</td><td class="number">3.4×</td><td class="number">245 → 52</td></tr>
-      <tr><td>20 user agents, repeated</td><td>none</td><td class="number">133.64</td><td class="number">3.79</td><td class="number">35.3×</td><td class="number">217 → 12</td></tr>
+      <tr><td>2000 distinct user agents</td><td>YJIT</td><td class="number">109.67</td><td class="number">16.93</td><td class="number">6.5×</td><td class="number">245 → 23</td></tr>
+      <tr><td>20 user agents, repeated</td><td>YJIT</td><td class="number">101.77</td><td class="number">1.74</td><td class="number">58.5×</td><td class="number">217 → 7</td></tr>
+      <tr><td>2000 distinct user agents</td><td>none</td><td class="number">129.14</td><td class="number">27.27</td><td class="number">4.7×</td><td class="number">245 → 23</td></tr>
+      <tr><td>20 user agents, repeated</td><td>none</td><td class="number">115.75</td><td class="number">3.18</td><td class="number">36.4×</td><td class="number">217 → 7</td></tr>
       </tbody>
       </table></div>
       <!-- /render:benchmarks -->
