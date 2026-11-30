@@ -4,11 +4,13 @@ module Agentry
   # The detections of the last user agents, the parsed Accept-Language
   # headers, Client Hints and the versions compared, shared by the threads
   # of a process. Writes take the lock; on CRuby reads don't: under the GVL a
-  # Hash read is atomic, and a thread that misses detects again.
+  # Hash read is atomic, and a thread that misses detects again. JRuby reads a
+  # concurrent map, TruffleRuby a table locked on reads too.
   module Cache
-    # JRuby and TruffleRuby run threads in parallel: a Hash read racing an
-    # insert or a clear may raise or miss, so their reads lock each table.
-    # Only [] runs outside the writers' lock: size and to_a need no lock here.
+    # TruffleRuby and any other Ruby but CRuby and JRuby: threads run in
+    # parallel, and a Hash read racing an insert or a clear may raise or miss,
+    # so reads lock each table. Only [] runs outside the writers' lock: size
+    # needs no lock here.
     class LockedHash < Hash
       def initialize
         super
@@ -28,12 +30,54 @@ module Agentry
       end
     end
 
+    # JRuby runs threads in parallel too, and has a map whose reads take no
+    # lock: a lock on each read kept every thread at one thread's pace (#93).
+    # Keys reach it as Ruby Strings, compared like Hash keys: JRuby would
+    # otherwise convert each to a Java String, losing its encoding and bytes
+    # that aren't valid, or raise for an encoding Java lacks. Keys are Strings.
+    class ConcurrentTable
+      RUBY_STRING = Java::OrgJruby::RubyString if RUBY_ENGINE == "jruby"
+
+      def initialize
+        @map = java.util.concurrent.ConcurrentHashMap.new
+      end
+
+      def [](key)
+        @map.get(key.to_java(RUBY_STRING))
+      end
+
+      def []=(key, value)
+        @map.put(key.to_java(RUBY_STRING), value)
+        value
+      end
+
+      def size
+        @map.size
+      end
+
+      def empty?
+        @map.isEmpty
+      end
+
+      def keys
+        @map.keySet.to_a
+      end
+
+      def clear
+        @map.clear
+      end
+    end
+
     def self.table_class(engine)
-      (engine == "ruby") ? Hash : LockedHash
+      case engine
+      when "ruby" then Hash
+      when "jruby" then ConcurrentTable
+      else LockedHash
+      end
     end
 
     TABLE = table_class(RUBY_ENGINE)
-    private_constant :LockedHash, :TABLE
+    private_constant :LockedHash, :ConcurrentTable, :TABLE
 
     def self.table
       TABLE.new
