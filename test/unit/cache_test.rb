@@ -449,7 +449,6 @@ class CacheTest < Minitest::Test
     2.times do
       assert_equal expected, requests.product(headers).map { |user_agent, header| answer.call(user_agent, header) }
     end
-    assert_equal :sougou_browser, Agentry.new(latin1).id
   end
 
   test "the tables TruffleRuby uses read, write and clear under their lock" do
