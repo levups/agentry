@@ -420,30 +420,39 @@ class CacheTest < Minitest::Test
     read_caches_while_filling_and_emptying_them
   end
 
-  test "reads every cache from threads that fill and empty it, with the tables JRuby and TruffleRuby use" do
+  test "reads every cache from threads that fill and empty it, with the tables TruffleRuby uses" do
     locked_hash = Agentry::Cache.const_get(:LockedHash)
     table_by_name = CACHE_TABLES.to_h { |name| [name, Agentry::Cache.instance_variable_get(name)] }
-    pattern_by_list = Agentry::Bot.instance_variable_get(:@pattern_by_list)
     table_by_name.each_key { |name| Agentry::Cache.instance_variable_set(name, locked_hash.new) }
-    Agentry::Bot.instance_variable_set(:@pattern_by_list, locked_hash.new.compare_by_identity)
 
     read_caches_while_filling_and_emptying_them
   ensure
     table_by_name&.each { |name, table| Agentry::Cache.instance_variable_set(name, table) }
-    Agentry::Bot.instance_variable_set(:@pattern_by_list, pattern_by_list)
   end
 
-  test "JRuby and TruffleRuby get the locked tables, Bot's keyword patterns included" do
-    locked_hash = Agentry::Cache.const_get(:LockedHash)
+  test "keeps apart user agents and headers whose bytes or encoding differ, whatever the encoding" do
+    sougou = "#{Agentry["CHROME"]} éSE 2.X MetaSr 1.0"
+    latin1 = sougou.encode("ISO-8859-1").b
+    iso8859_14 = "#{Agentry["CHROME"]} caf\xE9".force_encoding("ISO-8859-14")
+    accept_language = "fr-CH, fr;q=0.9, é"
+    requests = [sougou, latin1, iso8859_14]
+    answer = ->(user_agent, header) do
+      agentry = Agentry.new(user_agent, accept_language: header)
+      [agentry.id, agentry.accept_language.map(&:full)]
+    end
+    headers = [accept_language, accept_language.b, accept_language.encode("ISO-8859-1").b]
 
-    assert_equal Hash, Agentry::Cache.send(:table_class, "ruby")
-    assert_equal locked_hash, Agentry::Cache.send(:table_class, "jruby")
-    assert_equal locked_hash, Agentry::Cache.send(:table_class, "truffleruby")
-    Agentry::Bot.keywords_pattern(["alice"])
-    assert_instance_of Agentry::Cache.const_get(:TABLE), Agentry::Bot.instance_variable_get(:@pattern_by_list)
+    Agentry.cache_size = 0
+    expected = requests.product(headers).map { |user_agent, header| answer.call(user_agent, header) }
+    Agentry.cache_size = 1000
+
+    2.times do
+      assert_equal expected, requests.product(headers).map { |user_agent, header| answer.call(user_agent, header) }
+    end
+    assert_equal :sougou_browser, Agentry.new(latin1).id
   end
 
-  test "the tables JRuby and TruffleRuby use read, write and clear under their lock" do
+  test "the tables TruffleRuby uses read, write and clear under their lock" do
     table = Agentry::Cache.const_get(:LockedHash).new
     lock = table.instance_variable_get(:@lock)
 
