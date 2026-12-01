@@ -61,6 +61,7 @@ module Agentry
     def self.keywords_pattern(keywords)
       built_from, pattern = @pattern_by_list&.[](keywords)
       return pattern if built_from && unchanged?(keywords, built_from)
+      return build_keywords_pattern(keywords).last if Agentry.prepared_for_ractors?
 
       KEYWORDS_LOCK.synchronize do
         built_from, pattern = @pattern_by_list&.[](keywords)
@@ -83,6 +84,7 @@ module Agentry
       list = bots
       built_list, built_from, trie = @known_bots_trie
       return trie if built_list.equal?(list) && unchanged?(list, built_from)
+      return build_known_bots_trie(list).last if Agentry.prepared_for_ractors?
 
       KEYWORDS_LOCK.synchronize do
         built_list, built_from, trie = @known_bots_trie
@@ -147,8 +149,21 @@ module Agentry
       list, keywords, = @known_bots_trie
       @known_bots_trie = [list, *build_known_bots_trie(list)] if list && keywords_copy(list) != keywords
     end
-    private_class_method :unchanged?, :keywords_copy, :build_keywords_pattern,
-      :build_known_bots_trie, :rebuild_keywords, :self_and_subclasses, :rebuild_own_keywords
+
+    # Frozen by Agentry.prepare_for_ractors!, so that every Ractor reads what was built: a list built later, which
+    # Ractors can't share, is built on each call.
+    def self.make_keywords_shareable
+      self_and_subclasses.each { |bot_class| bot_class.send(:make_own_keywords_shareable) }
+    end
+
+    def self.make_own_keywords_shareable
+      Ractor.make_shareable(@pattern_by_list)
+      Ractor.make_shareable(@known_bots_trie)
+    end
+
+    private_class_method :unchanged?, :keywords_copy, :build_keywords_pattern, :build_known_bots_trie,
+      :rebuild_keywords, :self_and_subclasses, :rebuild_own_keywords, :make_keywords_shareable,
+      :make_own_keywords_shareable
 
     # The rank of a bots.yml keyword the user agent holds: the lowest, or the
     # first one found when `lowest: false`.

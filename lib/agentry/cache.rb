@@ -91,13 +91,69 @@ module Agentry
     # A browser names 3 brands: a forged Sec-CH-UA naming dozens is parsed each time, so that an entry stays small.
     MAX_BRANDS_PER_CACHED_HINTS = 8
 
-    @mutex = Mutex.new
-    @detection_by_user_agent = table
-    @languages_by_header = table
-    @requirement_by_string = table
-    @gem_version_by_version = table
-    @client_hints_by_key = table
+    # What a cache holds can't cross Ractors: each Ractor keeps its own tables, like each process of a server.
+    class Tables
+      attr_reader :mutex, :detection_by_user_agent, :languages_by_header, :requirement_by_string,
+        :gem_version_by_version, :client_hints_by_key, :generation
+
+      def initialize(generation)
+        @mutex = Mutex.new
+        @detection_by_user_agent = Cache.send(:table)
+        @languages_by_header = Cache.send(:table)
+        @requirement_by_string = Cache.send(:table)
+        @gem_version_by_version = Cache.send(:table)
+        @client_hints_by_key = Cache.send(:table)
+        @generation = generation
+      end
+
+      # The block gives the generation the tables now hold, under their lock.
+      def clear
+        @mutex.synchronize do
+          @generation = yield
+          @detection_by_user_agent.clear
+          @languages_by_header.clear
+          @requirement_by_string.clear
+          @gem_version_by_version.clear
+          @client_hints_by_key.clear
+        end
+      end
+    end
+    private_constant :Tables
+
     @generation = 0
+    @tables = Tables.new(@generation)
+
+    if !defined?(Ractor)
+      def self.main_ractor?
+        true
+      end
+    elsif Ractor.respond_to?(:main?)
+      def self.main_ractor?
+        Ractor.main?
+      end
+    else
+      def self.main_ractor?
+        Ractor.current.equal?(Ractor.main)
+      end
+    end
+
+    def self.tables
+      main_ractor? ? @tables : ractor_tables
+    end
+
+    # Agentry.cache_size= clears the main Ractor's tables, and moves the generation the others compare theirs with.
+    def self.ractor_tables
+      tables = Ractor.current[:agentry_cache_tables] ||= new_ractor_tables
+      tables.clear { @generation } unless tables.generation == @generation
+      tables
+    end
+
+    def self.new_ractor_tables
+      raise Error, "call Agentry.prepare_for_ractors! at boot, before detecting in a Ractor" unless
+        Agentry.prepared_for_ractors?
+
+      Tables.new(@generation)
+    end
 
     def self.cached_detection(ua)
       current_detection_by_user_agent[ua]
@@ -106,35 +162,43 @@ module Agentry
     def self.detection(ua)
       return Detection.new(ua) if Agentry.cache_size.zero?
 
-      cached_detection(ua) || @mutex.synchronize do
+      tables = self.tables
+      cached_detection(ua) || tables.mutex.synchronize do
         ua = -ua
-        store(@detection_by_user_agent, ua, Detection.new(ua))
+        store(tables.detection_by_user_agent, ua, Detection.new(ua))
       end
     end
 
     # Built once: an app asks the same few requirements (">= 17") of every request, and browsers send the same few
     # versions. The block builds one; DetectVersion keeps versions out of RubyGems' own caches.
     def self.requirement(expected_version, &)
-      versioned(@requirement_by_string, expected_version, &)
+      return yield unless cacheable_version?(expected_version)
+
+      tables = self.tables
+      versioned(tables, tables.requirement_by_string, expected_version, &)
     end
 
     # Frozen once kept: shared by every thread, a version computes its segments once, before anyone reads it.
     def self.version(version, &)
-      versioned(@gem_version_by_version, version, freeze: true, &)
+      return yield unless cacheable_version?(version)
+
+      tables = self.tables
+      versioned(tables, tables.gem_version_by_version, version, freeze: true, &)
     end
 
     # Only a String of class String, keyed by its interned copy: a subclass may read itself its own way (to_str),
     # and would compare in Ruby, where another thread may grow the Hash halfway through a lookup (lock-free on CRuby).
-    def self.versioned(value_by_version, version, freeze: false)
-      return yield unless version.instance_of?(String) && version.bytesize <= MAX_CACHED_VERSION_BYTES &&
-        Agentry.cache_size.positive?
+    def self.cacheable_version?(version)
+      version.instance_of?(String) && version.bytesize <= MAX_CACHED_VERSION_BYTES && Agentry.cache_size.positive?
+    end
 
+    def self.versioned(tables, value_by_version, version, freeze: false)
       version = -version
       # Built outside the lock: a malformed version raises, and other threads keep storing meanwhile.
       value_by_version[version] || begin
         value = yield
         value.freeze if freeze
-        @mutex.synchronize { store(value_by_version, version, value) }
+        tables.mutex.synchronize { store(value_by_version, version, value) }
       end
     end
 
@@ -142,13 +206,14 @@ module Agentry
     def self.accept_language(header)
       return AcceptLanguage.parse(header) if Agentry.cache_size.zero?
 
-      languages = @languages_by_header[header]
+      tables = self.tables
+      languages = tables.languages_by_header[header]
       return languages.dup if languages
 
       languages = AcceptLanguage.parse(header)
       return languages if languages.size > MAX_LANGUAGES_PER_CACHED_HEADER
 
-      @mutex.synchronize { store(@languages_by_header, -header, languages.freeze) }.dup
+      tables.mutex.synchronize { store(tables.languages_by_header, -header, languages.freeze) }.dup
     end
 
     # Keyed by the hint headers, which a Chromium browser sends alike on
@@ -158,13 +223,14 @@ module Agentry
       return ClientHints::NONE if values.all?(&:nil?)
 
       key = client_hints_key(values) if Agentry.cache_size.positive?
-      client_hints = key && @client_hints_by_key[key]
+      tables = self.tables if key
+      client_hints = key && tables.client_hints_by_key[key]
       return client_hints if client_hints
 
       client_hints = ClientHints.new(headers, values)
       return client_hints unless key && client_hints.brand_count <= MAX_BRANDS_PER_CACHED_HINTS
 
-      @mutex.synchronize { store(@client_hints_by_key, key, client_hints) }
+      tables.mutex.synchronize { store(tables.client_hints_by_key, key, client_hints) }
     end
 
     # One String made here, never the caller's: CRuby's lock-free lookup compares it in C, uninterrupted, where an
@@ -178,13 +244,13 @@ module Agentry
     end
 
     # Bumped when a matcher list, the bot list or its exceptions change: the
-    # matchers are public arrays that apps extend at runtime.
+    # matchers are public arrays that apps extend at runtime, until Agentry.prepare_for_ractors! freezes them.
     def self.generation
       return @generation if lists_unchanged?
 
-      @mutex.synchronize do
+      @tables.mutex.synchronize do
         @generation += 1
-        @detection_by_user_agent.clear
+        @tables.detection_by_user_agent.clear
         remember_lists
       end
       @generation
@@ -197,14 +263,7 @@ module Agentry
       Bot.send(:rebuild_keywords)
       nil
     ensure
-      @mutex.synchronize do
-        @generation += 1
-        @detection_by_user_agent.clear
-        @languages_by_header.clear
-        @requirement_by_string.clear
-        @gem_version_by_version.clear
-        @client_hints_by_key.clear
-      end
+      @tables.clear { @generation += 1 }
     end
 
     # The bot list holds hundreds of entries: compared by identity and size,
@@ -229,9 +288,17 @@ module Agentry
       @bots_size = Bot.bots.size
     end
 
-    def self.current_detection_by_user_agent
+    # Every Ractor compares the lists on each request: what it compares them with must be shareable too.
+    def self.make_remembered_lists_shareable
       generation
-      @detection_by_user_agent
+      Ractor.make_shareable([@browser_matchers, @platform_matchers, @device_matchers, @bot_matchers, @bot_exceptions])
+    end
+
+    # The tables first: in a Ractor before Agentry.prepare_for_ractors!, the lists generation reads can't be.
+    def self.current_detection_by_user_agent
+      detection_by_user_agent = tables.detection_by_user_agent
+      generation
+      detection_by_user_agent
     end
 
     def self.store(value_by_key, key, value)
@@ -239,7 +306,8 @@ module Agentry
       value_by_key[key] = value
     end
 
-    private_class_method :table, :table_class, :lists_unchanged?, :remember_lists,
-      :current_detection_by_user_agent, :client_hints_key, :versioned, :store
+    private_class_method :table, :table_class, :lists_unchanged?, :remember_lists, :make_remembered_lists_shareable,
+      :tables, :ractor_tables, :new_ractor_tables, :current_detection_by_user_agent, :client_hints_key, :versioned,
+      :cacheable_version?, :store
   end
 end

@@ -264,6 +264,20 @@ following ones 0.2 ms. `Agentry.eager_load!` builds them at boot, so that a serv
 forking (Puma's `preload_app!`, Unicorn, Pitchfork) shares them with every worker. Rails calls it whenever it eager
 loads, which production does by default. Elsewhere, call `Agentry.eager_load!` before the fork.
 
+To detect in Ractors, call `Agentry.prepare_for_ractors!` at boot, after the app has changed the lists and settings
+and before the first Ractor starts. It builds everything like `Agentry.eager_load!`, then freezes the lists and
+matchers, which no longer change: adding a bot or a matcher afterwards raises `FrozenError`
+(`Agentry::Bot::IPRanges.refresh` still works). A matcher the app adds must be a class or a shareable lambda
+(`Ractor.shareable_lambda` on Ruby 4), or `Agentry.prepare_for_ractors!` raises `Ractor::IsolationError`. Each
+Ractor keeps its own cache, like each process of a preforking server, and setting `Agentry.cache_size` in the main
+one empties them all. Detecting in a Ractor before `Agentry.prepare_for_ractors!` raises `Agentry::Error`.
+
+```ruby
+Agentry::Bot.bots["acmebot"] = "Acme Bot"
+Agentry.prepare_for_ractors!
+Ractor.new { Agentry.new("acmebot/1.0").bot.name }.value # => "Acme Bot"
+```
+
 ## Switching from browser
 
 Replace `gem "browser"` with `gem "agentry", require: "browser"` in the Gemfile (keep `require: "browser/browser"`

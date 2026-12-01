@@ -247,11 +247,11 @@ module Agentry
     # without /i gives the same answer several times faster. Every prefix is 4
     # characters long: anchored, it tests the first 4 without copying them, and
     # grouped by first byte (parentheses nest two deep), at most 14 are tried.
-    MOBILE_LOWERCASE_REGEX = Regexp.new(MOBILE_REGEX.source)
+    MOBILE_LOWERCASE_REGEX = Regexp.new(MOBILE_REGEX.source).freeze
     MOBILE_PREFIX_LOWERCASE_REGEX_BY_FIRST_BYTE = MOBILE_PREFIX_REGEX.source
       .scan(/(?:[^|()]|\((?:[^()]|\([^()]*\))*\))+/)
       .group_by { |prefix| prefix.getbyte(0) }
-      .transform_values { |prefixes| Regexp.new("\\A(?:#{prefixes.join("|")})") }
+      .transform_values { |prefixes| Regexp.new("\\A(?:#{prefixes.join("|")})").freeze }
       .freeze
     private_constant :REQUIRED_PATTERN_BY_MATCHER, :MOBILE_REGEX, :MOBILE_PREFIX_REGEX, :MOBILE_LOWERCASE_REGEX,
       :MOBILE_PREFIX_LOWERCASE_REGEX_BY_FIRST_BYTE

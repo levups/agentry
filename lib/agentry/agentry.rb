@@ -96,6 +96,34 @@ module Agentry
     nil
   end
 
+  # For apps that detect in Ractors: builds everything at boot, then freezes the lists, which no app can change
+  # afterwards (FrozenError). Without Ractor (JRuby, TruffleRuby), it only eager-loads.
+  def self.prepare_for_ractors!
+    eager_load!
+    return unless defined?(Ractor)
+
+    shareable_lists.each { |list| Ractor.make_shareable(list) }
+    Bot.send(:make_keywords_shareable)
+    Cache.send(:make_remembered_lists_shareable)
+    @prepared_for_ractors = true
+    nil
+  end
+
+  def self.prepared_for_ractors?
+    @prepared_for_ractors || false
+  end
+
+  def self.shareable_lists
+    [
+      root, matchers, Platform.matchers, Device.matchers, Bot.matchers,
+      Bot.bots, Bot.bot_exceptions, Bot.search_engines, Bot.category_by_keyword,
+      Meta.rules, AcceptLanguage.languages, Device::Samsung.names,
+      Bot::IPRanges::SOURCES, Bot::IPRanges.prefixes_by_owner, Bot::IPRanges.ranges_by_owner,
+      Cloudflare.header_names, Cloudflare.env_key_by_signal
+    ]
+  end
+  private_class_method :shareable_lists
+
   class << self
     attr_accessor :user_agent_size_limit, :accept_language_size_limit
     attr_reader :cache_size
