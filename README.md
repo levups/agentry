@@ -268,9 +268,9 @@ To detect in Ractors, call `Agentry.prepare_for_ractors!` at boot, after the app
 and before the first Ractor starts. It builds everything like `Agentry.eager_load!`, then freezes the lists and
 matchers, which no longer change: adding a bot or a matcher afterwards raises `FrozenError`
 (`Agentry::Bot::IPRanges.refresh` still works). A matcher the app adds must be a class or a shareable lambda
-(`Ractor.shareable_lambda` on Ruby 4), or `Agentry.prepare_for_ractors!` raises `Ractor::IsolationError`. Ractors
-other than the main one keep no cache, and detect each user agent again; in the main one, nothing changes. Detecting
-in a Ractor before `Agentry.prepare_for_ractors!` raises `Agentry::Error`.
+(`Ractor.shareable_lambda` on Ruby 4), or `Agentry.prepare_for_ractors!` raises `Ractor::IsolationError`. Each
+Ractor keeps its own cache, like each process of a preforking server, and setting `Agentry.cache_size` in the main
+one empties them all. Detecting in a Ractor before `Agentry.prepare_for_ractors!` raises `Agentry::Error`.
 
 ```ruby
 Agentry::Bot.bots["acmebot"] = "Acme Bot"

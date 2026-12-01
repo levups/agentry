@@ -73,6 +73,30 @@ class RactorTest < Minitest::Test
     assert_equal "call Agentry.prepare_for_ractors! at boot, before detecting in a Ractor", output
   end
 
+  test "keeps a cache in each Ractor, emptied with the main one's" do
+    assert_runs(<<~RUBY)
+      Agentry.prepare_for_ractors!
+      cached = in_ractor do
+        user_agent = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+        Agentry.new(user_agent).bot.equal?(Agentry.new(user_agent).bot)
+      end
+      raise "no cache in the Ractor" unless cached
+
+      worker = Ractor.new(Ractor.current) do |main|
+        Agentry.new("alice/1.0")
+        main.send(Agentry::Cache.send(:tables).detection_by_user_agent.size)
+        Ractor.receive
+        Agentry::Cache.send(:tables).detection_by_user_agent.size
+      end
+      raise "kept nothing" unless Ractor.receive == 1
+
+      Agentry.cache_size = 10
+      worker.send(:cleared)
+      remaining = worker.respond_to?(:value) ? worker.value : worker.take
+      raise "kept \#{remaining} entries" unless remaining.zero?
+    RUBY
+  end
+
   test "freezes the lists, and keeps the main Ractor's cache" do
     assert_runs(<<~RUBY)
       Agentry.prepare_for_ractors!

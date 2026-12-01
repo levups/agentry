@@ -41,8 +41,12 @@ class CacheTest < Minitest::Test
     Agentry.cache_size = 1000
   end
 
+  def cache_tables
+    Agentry::Cache.instance_variable_get(:@tables)
+  end
+
   def cached_user_agents
-    Agentry::Cache.instance_variable_get(:@detection_by_user_agent).keys
+    cache_tables.detection_by_user_agent.keys
   end
 
   test "shares the detection of a user agent between its browsers" do
@@ -348,9 +352,9 @@ class CacheTest < Minitest::Test
     languages = Agentry.new("", accept_language: header).accept_language
 
     assert_equal %w[x0 x1], languages.first(2).map(&:full)
-    assert_empty Agentry::Cache.instance_variable_get(:@languages_by_header)
+    assert_empty cache_tables.languages_by_header
     Agentry.new("", accept_language: header.sub(/,x\d+\z/, "")).accept_language
-    assert_equal 1, Agentry::Cache.instance_variable_get(:@languages_by_header).size
+    assert_equal 1, cache_tables.languages_by_header.size
   end
 
   test "gives the same answers from concurrent threads" do
@@ -422,12 +426,12 @@ class CacheTest < Minitest::Test
 
   test "reads every cache from threads that fill and empty it, with the tables TruffleRuby uses" do
     locked_hash = Agentry::Cache.const_get(:LockedHash)
-    table_by_name = CACHE_TABLES.to_h { |name| [name, Agentry::Cache.instance_variable_get(name)] }
-    table_by_name.each_key { |name| Agentry::Cache.instance_variable_set(name, locked_hash.new) }
+    table_by_name = CACHE_TABLES.to_h { |name| [name, cache_tables.instance_variable_get(name)] }
+    table_by_name.each_key { |name| cache_tables.instance_variable_set(name, locked_hash.new) }
 
     read_caches_while_filling_and_emptying_them
   ensure
-    table_by_name&.each { |name, table| Agentry::Cache.instance_variable_set(name, table) }
+    table_by_name&.each { |name, table| cache_tables.instance_variable_set(name, table) }
   end
 
   test "keeps apart user agents and headers whose bytes or encoding differ, whatever the encoding" do
