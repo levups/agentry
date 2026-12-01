@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [4.2.0] — 2026-12-01
+
+Agentry now detects in Ractors, and scales with threads on JRuby.
+
+**New**
+- `Agentry.prepare_for_ractors!`, called at boot, lets any Ractor detect user agents: it builds everything like `Agentry.eager_load!`, then freezes the bot lists and matchers, which then raise `FrozenError` if changed. Each Ractor keeps its own cache, and setting `Agentry.cache_size` empties them all. Without the call, detecting in a Ractor raises `Agentry::Error` saying what to do. Nothing changes for apps that don't call it.
+
+**Faster**
+- On JRuby, reading Agentry's caches no longer takes a lock: a process answering user agents it has already seen goes from one thread's throughput to about 1.5 to 3 times it on 4 cores, instead of staying flat.
+
 ## [4.1.1] — 2026-11-29
 
 Agentry's caches are now safe to read from parallel threads on JRuby and TruffleRuby.
@@ -165,7 +175,8 @@ First release, forked from browser 6.2.0 (`dd88933`). Same API: `gem "agentry"` 
 - A corpus of 20,328 user agents, with snapshot and diff scripts proving answers match upstream, and a
   request benchmark.
 
-[Unreleased]: https://github.com/levups/agentry/compare/v4.1.1...HEAD
+[Unreleased]: https://github.com/levups/agentry/compare/v4.2.0...HEAD
+[4.2.0]: https://github.com/levups/agentry/compare/v4.1.1...v4.2.0
 [4.1.1]: https://github.com/levups/agentry/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/levups/agentry/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/levups/agentry/compare/v3.1.2...v4.0.0
