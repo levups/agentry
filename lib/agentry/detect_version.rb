@@ -11,9 +11,60 @@ module Agentry
 
         self.class.new(segments.take_while { |segment| segment.is_a?(Integer) }.join("."))
       end
+
+      # RubyGems' own, without its class variable.
+      def bump
+        segments = self.segments
+        segments.pop while segments.any?(String)
+        segments.pop if segments.size > 1
+        segments[-1] = segments[-1].succ
+        self.class.new(segments.join("."))
+      end
     end
 
-    private_constant :UncachedVersion
+    # Gem::Requirement for the Ractors other than the main one, which can read neither RubyGems' class variables
+    # nor its OPS lambdas: the same operators, over UncachedVersion.
+    class RactorRequirement < Gem::Requirement
+      def self.parse(requirement)
+        return ["=", requirement] if requirement.is_a?(Gem::Version)
+        raise BadRequirementError, "Illformed requirement [#{requirement.inspect}]" unless PATTERN =~ requirement.to_s
+
+        [-($1 || "="), UncachedVersion.new($2)]
+      end
+
+      # "!", RubyGems' source set, compares nothing.
+      def self.source_set
+        nil
+      end
+
+      def initialize(*requirements)
+        requirements = requirements.flatten
+        requirements.compact!
+        requirements.uniq!
+        requirements = [">= 0"] if requirements.empty?
+        @requirements = requirements.map { |requirement| self.class.parse(requirement) }
+      end
+
+      def satisfied_by?(version)
+        raise ArgumentError, "Need a Gem::Version: #{version.inspect}" unless version.is_a?(Gem::Version)
+
+        requirements.all? { |operator, required| satisfies?(version, operator, required) }
+      end
+
+      private def satisfies?(version, operator, required)
+        case operator
+        when "=" then version == required
+        when "!=" then version != required
+        when ">" then version > required
+        when "<" then version < required
+        when ">=" then version >= required
+        when "<=" then version <= required
+        when "~>" then version >= required && version.release < required.bump
+        end
+      end
+    end
+
+    private_constant :UncachedVersion, :RactorRequirement
 
     private def detect_version?(actual_version, expected_version)
       return true unless expected_version
@@ -22,12 +73,16 @@ module Agentry
       expected_version = parse_version(expected_version)
       actual_version = parse_version(actual_version)
 
-      requirement = Cache.requirement(expected_version) { Gem::Requirement.create(expected_version) }
+      requirement = Cache.requirement(expected_version) { requirement_class.create(expected_version) }
       # RubyGems reads "!" as its source set marker, which compares nothing, and a requirement that can't be read
       # as UTF-8 raises an EncodingError: neither is a requirement a version meets.
       requirement.is_a?(Gem::Requirement) && requirement.satisfied_by?(gem_version(actual_version))
     rescue ArgumentError, EncodingError
       false
+    end
+
+    private def requirement_class
+      Cache.main_ractor? ? Gem::Requirement : RactorRequirement
     end
 
     # The last one used: a cached platform asks for the same version on each request, also when Cache keeps none.

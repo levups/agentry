@@ -132,7 +132,7 @@ module Agentry
         address = parse(ip)
         domains = SOURCES.dig(owner, :domains)
         return false unless address && domains&.any?
-        return resolves_to?(address, domains) if dns_cache_size.zero?
+        return resolves_to?(address, domains) if dns_cache_size.zero? || !Cache.main_ractor?
 
         key = "#{owner} #{address}"
         now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -178,6 +178,7 @@ module Agentry
 
       def self.load(prefixes_by_owner)
         ranges_by_owner = build_ranges(prefixes_by_owner)
+        Ractor.make_shareable([prefixes_by_owner, ranges_by_owner]) if Agentry.shareable?
         @prefixes_by_owner = prefixes_by_owner
         @ranges_by_owner = ranges_by_owner
       end

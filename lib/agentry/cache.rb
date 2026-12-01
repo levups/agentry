@@ -56,11 +56,32 @@ module Agentry
     @generation = 0
 
     def self.cached_detection(ua)
-      current_detection_by_user_agent[ua]
+      return current_detection_by_user_agent[ua] if main_ractor?
+
+      raise Error, "call Agentry.make_shareable! at boot, before detecting in a Ractor" unless Agentry.shareable?
+    end
+
+    # What the cache holds can't cross Ractors: the others detect each time.
+    def self.enabled?
+      Agentry.cache_size.positive? && main_ractor?
+    end
+
+    if !defined?(Ractor)
+      def self.main_ractor?
+        true
+      end
+    elsif Ractor.respond_to?(:main?)
+      def self.main_ractor?
+        Ractor.main?
+      end
+    else
+      def self.main_ractor?
+        Ractor.current.equal?(Ractor.main)
+      end
     end
 
     def self.detection(ua)
-      return Detection.new(ua) if Agentry.cache_size.zero?
+      return Detection.new(ua) unless enabled?
 
       cached_detection(ua) || @mutex.synchronize do
         ua = -ua
@@ -71,20 +92,25 @@ module Agentry
     # Built once: an app asks the same few requirements (">= 17") of every request, and browsers send the same few
     # versions. The block builds one; DetectVersion keeps versions out of RubyGems' own caches.
     def self.requirement(expected_version, &)
+      return yield unless cacheable_version?(expected_version)
+
       versioned(@requirement_by_string, expected_version, &)
     end
 
     # Frozen once kept: shared by every thread, a version computes its segments once, before anyone reads it.
     def self.version(version, &)
+      return yield unless cacheable_version?(version)
+
       versioned(@gem_version_by_version, version, freeze: true, &)
     end
 
     # Only a String of class String, keyed by its interned copy: a subclass may read itself its own way (to_str),
     # and would compare in Ruby, where another thread may grow the Hash halfway through a lookup (lock-free on CRuby).
-    def self.versioned(value_by_version, version, freeze: false)
-      return yield unless version.instance_of?(String) && version.bytesize <= MAX_CACHED_VERSION_BYTES &&
-        Agentry.cache_size.positive?
+    def self.cacheable_version?(version)
+      version.instance_of?(String) && version.bytesize <= MAX_CACHED_VERSION_BYTES && enabled?
+    end
 
+    def self.versioned(value_by_version, version, freeze: false)
       version = -version
       # Built outside the lock: a malformed version raises, and other threads keep storing meanwhile.
       value_by_version[version] || begin
@@ -96,7 +122,7 @@ module Agentry
 
     # A copy each time: callers may change the array they get.
     def self.accept_language(header)
-      return AcceptLanguage.parse(header) if Agentry.cache_size.zero?
+      return AcceptLanguage.parse(header) unless enabled?
 
       languages = @languages_by_header[header]
       return languages.dup if languages
@@ -113,7 +139,7 @@ module Agentry
       values = ClientHints.header_values(headers)
       return ClientHints::NONE if values.all?(&:nil?)
 
-      key = client_hints_key(values) if Agentry.cache_size.positive?
+      key = client_hints_key(values) if enabled?
       client_hints = key && @client_hints_by_key[key]
       return client_hints if client_hints
 
@@ -134,7 +160,7 @@ module Agentry
     end
 
     # Bumped when a matcher list, the bot list or its exceptions change: the
-    # matchers are public arrays that apps extend at runtime.
+    # matchers are public arrays that apps extend at runtime, until Agentry.make_shareable! freezes them.
     def self.generation
       return @generation if lists_unchanged?
 
@@ -185,6 +211,12 @@ module Agentry
       @bots_size = Bot.bots.size
     end
 
+    # Every Ractor compares the lists on each request: what it compares them with must be shareable too.
+    def self.make_remembered_lists_shareable
+      generation
+      Ractor.make_shareable([@browser_matchers, @platform_matchers, @device_matchers, @bot_matchers, @bot_exceptions])
+    end
+
     def self.current_detection_by_user_agent
       generation
       @detection_by_user_agent
@@ -195,7 +227,7 @@ module Agentry
       value_by_key[key] = value
     end
 
-    private_class_method :table, :table_class, :lists_unchanged?, :remember_lists,
-      :current_detection_by_user_agent, :client_hints_key, :versioned, :store
+    private_class_method :table, :table_class, :lists_unchanged?, :remember_lists, :make_remembered_lists_shareable,
+      :current_detection_by_user_agent, :client_hints_key, :versioned, :cacheable_version?, :store, :enabled?
   end
 end
