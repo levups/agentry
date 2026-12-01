@@ -61,7 +61,7 @@ module Agentry
     def self.keywords_pattern(keywords)
       built_from, pattern = @pattern_by_list&.[](keywords)
       return pattern if built_from && unchanged?(keywords, built_from)
-      return build_keywords_pattern(keywords).last if @pattern_by_list&.frozen?
+      return build_keywords_pattern(keywords).last if Agentry.shareable?
 
       KEYWORDS_LOCK.synchronize do
         built_from, pattern = @pattern_by_list&.[](keywords)
@@ -84,7 +84,7 @@ module Agentry
       list = bots
       built_list, built_from, trie = @known_bots_trie
       return trie if built_list.equal?(list) && unchanged?(list, built_from)
-      return build_known_bots_trie(list).last if @known_bots_trie&.frozen?
+      return build_known_bots_trie(list).last if Agentry.shareable?
 
       KEYWORDS_LOCK.synchronize do
         built_list, built_from, trie = @known_bots_trie
