@@ -46,9 +46,9 @@ module Agentry
     end
 
     # Builds and Agentry.cache_size='s rebuild hold this lock, shared with the
-    # subclasses, and check again under it; reads never take it (off CRuby a
-    # pattern read takes its table's lock; a built trie never changes).
-    # Each class keeps what it built, freed with the class.
+    # subclasses, and check again under it; reads never take it: a write
+    # replaces the frozen table of patterns whole, and a built trie never
+    # changes. Each class keeps what it built, freed with the class.
     KEYWORDS_LOCK = Mutex.new
     # Lists an app builds on each call would pile up.
     MAX_LISTS = 64
@@ -64,12 +64,15 @@ module Agentry
       return build_keywords_pattern(keywords).last if @pattern_by_list&.frozen?
 
       KEYWORDS_LOCK.synchronize do
-        @pattern_by_list ||= Cache.send(:table).compare_by_identity
-        built_from, pattern = @pattern_by_list[keywords]
+        built_from, pattern = @pattern_by_list&.[](keywords)
         next pattern if built_from && unchanged?(keywords, built_from)
 
-        @pattern_by_list.clear if @pattern_by_list.size >= MAX_LISTS
-        (@pattern_by_list[keywords] = build_keywords_pattern(keywords)).last
+        built = build_keywords_pattern(keywords)
+        pattern_by_list = (@pattern_by_list.nil? || @pattern_by_list.size >= MAX_LISTS) ?
+          {}.compare_by_identity : @pattern_by_list.dup
+        pattern_by_list[keywords] = built
+        @pattern_by_list = pattern_by_list.freeze
+        built.last
       end
     end
 
@@ -136,8 +139,12 @@ module Agentry
     end
 
     def self.rebuild_own_keywords
-      @pattern_by_list&.to_a&.each do |list, (keywords, _pattern)|
-        @pattern_by_list[list] = build_keywords_pattern(list) unless keywords_copy(list) == keywords
+      if @pattern_by_list
+        pattern_by_list = {}.compare_by_identity
+        @pattern_by_list.each do |list, built|
+          pattern_by_list[list] = (keywords_copy(list) == built.first) ? built : build_keywords_pattern(list)
+        end
+        @pattern_by_list = pattern_by_list.freeze
       end
       list, keywords, = @known_bots_trie
       @known_bots_trie = [list, *build_known_bots_trie(list)] if list && keywords_copy(list) != keywords
