@@ -102,7 +102,9 @@ module Agentry
     def self.cached_detection(ua)
       return current_detection_by_user_agent[ua] if main_ractor?
 
-      raise Error, "call Agentry.make_shareable! at boot, before detecting in a Ractor" unless Agentry.shareable?
+      return if Agentry.prepared_for_ractors?
+
+      raise Error, "call Agentry.prepare_for_ractors! at boot, before detecting in a Ractor"
     end
 
     # What the cache holds can't cross Ractors: the others detect each time.
@@ -204,7 +206,7 @@ module Agentry
     end
 
     # Bumped when a matcher list, the bot list or its exceptions change: the
-    # matchers are public arrays that apps extend at runtime, until Agentry.make_shareable! freezes them.
+    # matchers are public arrays that apps extend at runtime, until Agentry.prepare_for_ractors! freezes them.
     def self.generation
       return @generation if lists_unchanged?
 

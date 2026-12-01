@@ -98,19 +98,19 @@ module Agentry
 
   # For apps that detect in Ractors: builds everything at boot, then freezes the lists, which no app can change
   # afterwards (FrozenError). Without Ractor (JRuby, TruffleRuby), it only eager-loads.
-  def self.make_shareable!
+  def self.prepare_for_ractors!
     eager_load!
     return unless defined?(Ractor)
 
     shareable_lists.each { |list| Ractor.make_shareable(list) }
     Bot.send(:make_keywords_shareable)
     Cache.send(:make_remembered_lists_shareable)
-    @shareable = true
+    @prepared_for_ractors = true
     nil
   end
 
-  def self.shareable?
-    @shareable || false
+  def self.prepared_for_ractors?
+    @prepared_for_ractors || false
   end
 
   def self.shareable_lists

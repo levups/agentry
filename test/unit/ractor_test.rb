@@ -4,7 +4,7 @@ require "test_helper"
 require "open3"
 
 class RactorTest < Minitest::Test
-  # A fresh process: make_shareable! freezes the lists the other tests change.
+  # A fresh process: prepare_for_ractors! freezes the lists the other tests change.
   def run_ruby(script)
     lib_path = File.expand_path("../../lib", __dir__)
     preamble = <<~RUBY
@@ -55,7 +55,7 @@ class RactorTest < Minitest::Test
         ]
       end
 
-      Agentry.make_shareable!
+      Agentry.prepare_for_ractors!
       user_agents = #{user_agents.inspect}.freeze
       expected = user_agents.map { |user_agent| answers(user_agent) }
       actual = in_ractor(user_agents) { |user_agents| user_agents.map { |user_agent| answers(user_agent) } }
@@ -64,18 +64,18 @@ class RactorTest < Minitest::Test
     RUBY
   end
 
-  test "asks for make_shareable! before detecting in a Ractor" do
+  test "asks for prepare_for_ractors! before detecting in a Ractor" do
     output = assert_runs(<<~RUBY)
       Agentry.eager_load!
       print in_ractor { Agentry.new("Mozilla/5.0") rescue $!.message }
     RUBY
 
-    assert_equal "call Agentry.make_shareable! at boot, before detecting in a Ractor", output
+    assert_equal "call Agentry.prepare_for_ractors! at boot, before detecting in a Ractor", output
   end
 
   test "freezes the lists, and keeps the main Ractor's cache" do
     assert_runs(<<~RUBY)
-      Agentry.make_shareable!
+      Agentry.prepare_for_ractors!
       [Agentry.matchers, Agentry::Bot.matchers, Agentry::Bot.bots, Agentry::Bot.bot_exceptions].each do |list|
         raise "\#{list.class} still changes" unless list.frozen?
       end
