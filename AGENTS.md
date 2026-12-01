@@ -19,7 +19,7 @@ bundle exec rake bench UPSTREAM=path/to/upstream                             # o
 bundle exec rake docs:render docs:highlight
 ```
 
-CI also runs `ruby-head`, `jruby-head` and `truffleruby-head`, the corpus diff and the docs checks.
+CI also runs `ruby-head` and every maintained JRuby line (allowed to fail), the corpus diff and the docs checks.
 
 ## Traps
 
