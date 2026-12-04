@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+**Changed**
+- CI tests CRuby only, every maintained version: JRuby and `ruby-head` left it.
+
 ## [4.2.0] — 2026-12-01
 
 Agentry now detects in Ractors, and scales with threads on JRuby.
