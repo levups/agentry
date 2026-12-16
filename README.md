@@ -36,7 +36,7 @@ answers to the old names, so code written for browser runs on it as it is (see
 
 ## Installation
 
-Agentry needs Ruby 3.3 or later. It is tested on Rails 8.0 and 8.1, and works without Rails. Add it to your Gemfile:
+Agentry needs Ruby 3.3 or later. It is tested on Rails 8.1, and works without Rails. Add it to your Gemfile:
 
 ```ruby
 gem "agentry"
