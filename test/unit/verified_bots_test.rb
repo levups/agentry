@@ -88,8 +88,23 @@ class VerifiedBotsTest < Minitest::Test
   test "answers false to an invalid IP instead of raising" do
     bot = Agentry.new(GOOGLEBOT).bot
 
-    [nil, "", "garbage", "66.249.66", "66.249.66.1, 10.0.0.1", "66.249.66.0/24", "::g", 42].each do |ip|
+    [nil, "", "garbage", "66.249.66", "66.249.66.1, 10.0.0.1", "66.249.66.0/24", "::g", 42,
+      "66.249.66.01", "66.249.66.256", "66.249.66.1.", "66.249.66.1\n", "66.249.66.1".encode("UTF-16LE"),
+      "66.249.66.\xFF", "66.249.66.#{"0" * 10_000}1"].each do |ip|
       refute bot.verified?(ip), "#{ip.inspect} verified"
+      refute bot.verified?(ip, reverse_dns: true), "#{ip.inspect} verified through DNS"
+    end
+  end
+
+  test "IPv4 verification agrees with IPAddr at range boundaries and across random addresses" do
+    random = Random.new(42)
+    bot = Agentry.new(GOOGLEBOT).bot
+    networks = PREFIXES_BY_OWNER.fetch(:google).map { IPAddr.new(_1) }.select(&:ipv4?)
+    3_000.times do
+      octets = [66, 249, random.rand(63..67), random.rand(0..255)]
+      octets[random.rand(4)] = random.rand(0..255) if random.rand(2).zero?
+      ip = octets.join(".")
+      assert_equal networks.any? { _1.include?(ip) }, bot.verified?(ip), ip
     end
   end
 

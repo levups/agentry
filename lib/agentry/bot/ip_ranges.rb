@@ -69,14 +69,31 @@ module Agentry
         end
       end
 
-      def self.include?(owner, ip)
-        address = parse(ip)
-        return false unless address
+      # The range lookup needs only the integer. Keep IPAddr's strict dotted decimal syntax, including no leading zeros.
+      IPV4_OCTET = /(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)/
+      IPV4 = /\A(?:#{IPV4_OCTET}\.){3}#{IPV4_OCTET}\z/
+      private_constant :IPV4_OCTET, :IPV4
 
-        starts, ends = ranges_by_owner.dig(owner, address.family)
+      def self.include?(owner, ip)
+        ip = ip.to_s
+        return false unless ip.ascii_only?
+
+        if ip.include?(":")
+          address = parse(ip)
+          return false unless address
+
+          family = address.family
+          number = address.to_i
+        else
+          return false unless IPV4.match?(ip)
+
+          family = Socket::AF_INET
+          number = ip.split(".").reduce(0) { |value, octet| (value << 8) | octet.to_i }
+        end
+
+        starts, ends = ranges_by_owner.dig(owner, family)
         return false unless starts
 
-        number = address.to_i
         index = (starts.bsearch_index { |start| start > number } || starts.size) - 1
         index >= 0 && number <= ends[index]
       end
@@ -271,7 +288,7 @@ module Agentry
       # A forged or malformed X-Forwarded-For must not raise in a request.
       def self.parse(ip)
         ip = ip.to_s
-        return if ip.include?("/")
+        return unless ip.ascii_only? && !ip.include?("/")
 
         address = IPAddr.new(ip)
         address.ipv4_mapped? ? address.native : address
