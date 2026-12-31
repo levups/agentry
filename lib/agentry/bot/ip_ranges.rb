@@ -141,8 +141,12 @@ module Agentry
 
         verdict = resolves_to?(address, domains)
         @dns_mutex.synchronize do
+          # A lookup runs outside the lock. The cache may have been disabled while it was waiting.
+          limit = dns_cache_size
+          next if limit.zero?
+
           @dns_verdicts.delete(key)
-          @dns_verdicts.shift while @dns_verdicts.size >= dns_cache_size
+          @dns_verdicts.shift while @dns_verdicts.size >= limit
           @dns_verdicts[key] = [verdict, now + dns_cache_ttl]
         end
         verdict
