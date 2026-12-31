@@ -3,6 +3,7 @@
 require "test_helper"
 require "net/http"
 require "resolv"
+require "timeout"
 
 class VerifiedBotsTest < Minitest::Test
   IP_RANGES = Agentry::Bot::IPRanges
@@ -155,6 +156,18 @@ class VerifiedBotsTest < Minitest::Test
       end
 
       assert_equal ["66.249.90.1", "crawl-66-249-90-1.googlebot.com", "203.0.113.1", "203.0.113.2"], dns.queries
+    end
+  end
+
+  test "a reverse lookup finishes if the cache is disabled while DNS answers" do
+    IP_RANGES.dns_cache_size = 1
+    with_dns(GOOGLE_NAME_BY_IP, GOOGLE_ADDRESSES_BY_NAME) do |dns|
+      dns.define_singleton_method(:getname) do |ip|
+        IP_RANGES.dns_cache_size = 0
+        GOOGLE_NAME_BY_IP.fetch(ip)
+      end
+      bot = Agentry.new(GOOGLEBOT).bot
+      assert Timeout.timeout(2) { bot.verified?("66.249.90.1", reverse_dns: true) }
     end
   end
 
