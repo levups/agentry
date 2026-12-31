@@ -2,8 +2,17 @@
 
 ## [Unreleased]
 
-**Changed**
-- CI tests CRuby only, every maintained version: JRuby and `ruby-head` left it.
+## [4.2.1] — 2026-12-31
+
+Agentry refreshes its bot lists and crawler IP ranges, speeds up IPv4 checks and fixes a hang during DNS lookups.
+
+**Faster**
+- Checking a Googlebot IPv4 address takes 7 allocations instead of 11. On Ruby 4.0.10 it took 17% less time without YJIT and 8% less with YJIT. IPv6 checks took about 3% longer with YJIT.
+
+**Fixed**
+- Turning off the DNS cache while a lookup is in progress no longer leaves the request waiting indefinitely.
+- Checking an IP address in an incompatible encoding returns `false` instead of raising an exception.
+- The updated lists cover 1,607 bot keywords and 3,194 IP ranges from six providers. Agentry no longer flags `Zapier` as a bot.
 
 ## [4.2.0] — 2026-12-01
 
@@ -178,7 +187,8 @@ First release, forked from browser 6.2.0 (`dd88933`). Same API: `gem "agentry"` 
 - A corpus of 20,328 user agents, with snapshot and diff scripts proving answers match upstream, and a
   request benchmark.
 
-[Unreleased]: https://github.com/levups/agentry/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/levups/agentry/compare/v4.2.1...HEAD
+[4.2.1]: https://github.com/levups/agentry/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/levups/agentry/compare/v4.1.1...v4.2.0
 [4.1.1]: https://github.com/levups/agentry/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/levups/agentry/compare/v4.0.0...v4.1.0
