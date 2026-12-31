@@ -24,9 +24,8 @@ answers to the old names, so code written for browser runs on it as it is (see
 
 - It answers in 17 µs per request instead of 110 µs with browser 6.2.0, and in 1.7 µs for a user agent the process
   has seen before (Ruby 4.0.10 with YJIT, see [Performance](https://github.com/levups/agentry#performance)).
-- Its list of bots is updated every week. Of the 883 crawler user agents added to
-  [crawler-user-agents](https://github.com/monperrus/crawler-user-agents) since 2024 (test drivers and scanners
-  left out), browser misses 354 and Agentry 11.
+- Every week, a pull request updates the list of bots and their IP ranges. The
+  [coverage table](https://levups.github.io/agentry/bots.html#coverage) shows how many recent crawlers each gem detects.
 - It says what kind of bot sent the request: an AI crawler, a search engine, an assistant fetching a page for a
   person, a vulnerability scanner.
 - It can check that a request claiming to be Googlebot, Bingbot or GPTBot comes from the IP addresses Google,
@@ -304,10 +303,9 @@ for a coding agent to make it. Class names change even where code keeps calling 
 reads `Agentry::Chrome`. Agentry 4 ships the same `browser/*` files as the browser gem, so it cannot share a
 bundle with it, for example through a dependency that still needs browser; Agentry 5 drops those files.
 
-Some answers change from the day you switch, because of the fresher bot list: 600 user agents of the corpus that
-browser took for people are bots in Agentry, so analytics that leave bots out will count fewer visitors, and 792
-user agents that browser called `Generic Bot` get a real name. No browser, platform or device answer changes, and
-test drivers still are not bots.
+The [migration guide](https://levups.github.io/agentry/migration.html) counts the user agents that switch from
+people to bots or get a name in place of `Generic Bot`. Analytics that leave bots out will count fewer visitors.
+No browser, platform or device answer changes, and test drivers still are not bots.
 
 To go back, remove the calls to what browser does not have (`cache_size=`, the `headers:` argument,
 `bot.category`, `bot.ai?`, `bot.user_triggered?`, `bot.verified?`, `cloudflare`), bring back the browser names of
@@ -417,7 +415,7 @@ Bot detection is deliberately aggressive: a user agent is a bot as soon as one m
 
 ### The lists
 
-1,572 · named bots · `bots.yml`, keyed by a lowercase substring of the user agent
+1,607 · named bots · `bots.yml`, keyed by a lowercase substring of the user agent
 
 16 · categories · `bot_categories.yml`: `ai_crawler`, `search_engine_crawler`, `scanner`…
 
@@ -433,26 +431,27 @@ Every week, `script/sync_bots.rb` rewrites the part of `bots.yml` below its mark
 
 How many of the bots of crawler-user-agents and ai.robots.txt each gem calls a bot, per category: every user agent crawler-user-agents gives as an instance, and, for each name of ai.robots.txt, which gives none, the user agent an AI agent of 2026 sends. `script/bot_coverage.rb` counts them into `docs/bot_coverage.json` and the weekly sync regenerates it, with this table.
 
-Of the 883 crawler user agents added to crawler-user-agents since 2024 (test drivers and scanners left out), browser misses 354 and Agentry 11. Against fnando/browser dd88933.
+Of the 925 crawler user agents added to crawler-user-agents since 2024 (test drivers and scanners left out), browser misses 365 and Agentry 11. Against fnando/browser dd88933.
 
 | Category | User agents | browser: `bot?` | Agentry: `bot?` | Agentry: a category |
 | --- | --- | --- | --- | --- |
 | `academic_research` | 35 | 24 | 35 | 34 |
 | `advertising_and_marketing` | 97 | 78 | 94 | 94 |
 | `ai_agent` | 37 | 12 | 23 | 30 |
-| `ai_assistant` | 38 | 20 | 37 | 37 |
-| `ai_crawler` | 187 | 151 | 184 | 184 |
-| `ai_search` | 45 | 36 | 44 | 43 |
-| `archiver` | 68 | 50 | 68 | 68 |
+| `ai_assistant` | 39 | 20 | 38 | 38 |
+| `ai_crawler` | 197 | 160 | 194 | 194 |
+| `ai_search` | 51 | 40 | 50 | 49 |
+| `archiver` | 69 | 51 | 69 | 69 |
 | `browser_automation` | 23 | 2 | 2 | 21 |
-| `feed_fetcher` | 92 | 40 | 91 | 91 |
-| `http_library` | 103 | 68 | 102 | 102 |
-| `monitoring_and_analytics` | 261 | 141 | 259 | 257 |
-| `page_preview` | 136 | 110 | 135 | 133 |
-| `scanner` | 108 | 46 | 106 | 106 |
-| `search_engine_crawler` | 418 | 384 | 417 | 406 |
-| `search_engine_optimization` | 685 | 481 | 674 | 671 |
-| Total | 2,333 | 1,643 | 2,271 | 2,277 |
+| `feed_fetcher` | 93 | 41 | 92 | 92 |
+| `http_library` | 104 | 69 | 103 | 103 |
+| `monitoring_and_analytics` | 276 | 147 | 274 | 272 |
+| `page_preview` | 142 | 114 | 141 | 139 |
+| `scanner` | 109 | 48 | 108 | 108 |
+| `search_engine_crawler` | 419 | 385 | 418 | 407 |
+| `search_engine_optimization` | 689 | 485 | 678 | 675 |
+| `uncategorized` | 6 | 6 | 6 | 3 |
+| Total | 2,386 | 1,682 | 2,325 | 2,328 |
 
 `browser_automation` is never `bot?` on purpose ([below](https://levups.github.io/agentry/bots.html#categories)). `ai_agent` misses its plain-word names (`Operator`, `Cursor`, `Devin`, `Codex`): as substrings they would match human user agents.
 
@@ -930,7 +929,7 @@ Agentry 4 still answers to the names browser used: `require "browser"`, `require
 
 #### What changes on its own
 
-- **More bots, from the day you switch.** 600 user agents of the corpus that browser took for humans are bots for Agentry: AI crawlers and assistants (`meta-externalagent`, `Perplexity-User`, `Claude-User`), ad and SEO crawlers, monitors, feed readers, scanners. Analytics that leave bots out count fewer visitors from that day, and anything gated by `bot?` (a session, a captcha, a cache) treats them as bots. Note the date of the switch next to your traffic charts. [Coverage per category](https://levups.github.io/agentry/bots.html#coverage).
+- **More bots, from the day you switch.** 599 user agents of the corpus that browser took for humans are bots for Agentry: AI crawlers and assistants (`meta-externalagent`, `Perplexity-User`, `Claude-User`), ad and SEO crawlers, monitors, feed readers, scanners. Analytics that leave bots out count fewer visitors from that day, and anything gated by `bot?` (a session, a captcha, a cache) treats them as bots. Note the date of the switch next to your traffic charts. [Coverage per category](https://levups.github.io/agentry/bots.html#coverage).
 - **Names for bots.** 792 user agents that browser named `Generic Bot` get the name of their bot. No name browser gave changes.
 - **Client Hints in Rails.** The Rails helper and the middleware also read the Client Hints Chromium sends with every request. They only move an answer when they contradict the user agent: Chrome for Android asking for the desktop site becomes an Android tablet instead of a Linux desktop. Without the hints (`Agentry.new(user_agent, accept_language:)`, Safari, Firefox), nothing moves. See [Client Hints](https://levups.github.io/agentry/guide.html#client-hints).
 - **Reopened matchers.** Most built-in browser, platform and device matchers (all but Chrome, Safari and the Unknown ones) are only tried on a user agent holding the pattern they look for. A `match?` reopened, prepended or stubbed to accept more is not asked about the others. For a platform or a device, subclass the matcher and put the subclass in its list instead; a browser's `firefox?` and the like test its exact class, so stub it with a user agent that holds the pattern.

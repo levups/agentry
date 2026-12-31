@@ -482,7 +482,6 @@
 {"path":"bot.bot?","ua":"YahooCacheSystem; YahooWebServiceClient","expected":false,"actual":true}
 {"path":"bot.bot?","ua":"YahooMailProxy; https://help.yahoo.com/kb/yahoo-mail-proxy-SLN28749.html","expected":false,"actual":true}
 {"path":"bot.bot?","ua":"YokoyGroupAG/1.0","expected":false,"actual":true}
-{"path":"bot.bot?","ua":"Zapier","expected":false,"actual":true}
 {"path":"bot.bot?","ua":"Zendesk Webhook","expected":false,"actual":true}
 {"path":"bot.bot?","ua":"acunetix-product/wvs","expected":false,"actual":true}
 {"path":"bot.bot?","ua":"alienfarm","expected":false,"actual":true}
@@ -1760,7 +1759,6 @@
 {"path":"bot.name","ua":"YokoyGroupAG/1.0","expected":null,"actual":"YokoyGroupAG"}
 {"path":"bot.name","ua":"YoudaoBot","expected":"Generic Bot","actual":"YoudaoBot"}
 {"path":"bot.name","ua":"Yuuperbot","expected":"Generic Bot","actual":"Yuuperbot"}
-{"path":"bot.name","ua":"Zapier","expected":null,"actual":"Zapier"}
 {"path":"bot.name","ua":"Zendesk Webhook","expected":null,"actual":"Zendesk Webhook"}
 {"path":"bot.name","ua":"acunetix-product/wvs","expected":null,"actual":"acunetix"}
 {"path":"bot.name","ua":"adbeat_bot","expected":"Generic Bot","actual":"adbeat_bot"}
@@ -2474,7 +2472,6 @@
 {"path":"browser.bot?","ua":"YahooCacheSystem; YahooWebServiceClient","expected":false,"actual":true}
 {"path":"browser.bot?","ua":"YahooMailProxy; https://help.yahoo.com/kb/yahoo-mail-proxy-SLN28749.html","expected":false,"actual":true}
 {"path":"browser.bot?","ua":"YokoyGroupAG/1.0","expected":false,"actual":true}
-{"path":"browser.bot?","ua":"Zapier","expected":false,"actual":true}
 {"path":"browser.bot?","ua":"Zendesk Webhook","expected":false,"actual":true}
 {"path":"browser.bot?","ua":"acunetix-product/wvs","expected":false,"actual":true}
 {"path":"browser.bot?","ua":"alienfarm","expected":false,"actual":true}

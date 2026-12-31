@@ -123,24 +123,27 @@ def pattern_keywords(pattern)
     .gsub(/\(\^\| \)|\(\[\^-\]\|\$\)|\^|\$/, "")
     .gsub(/\[([a-zA-Z])([a-zA-Z])\]/) { ($1.casecmp?($2) && $1 != $2) ? $1 : $& }
   alternatives = source.include?("(") ? [source] : source.split("|")
-  alternatives.flat_map { |alternative| expand_groups(alternative) }.map do |keyword|
+  alternatives.flat_map { |alternative| expand_groups(alternative) }.filter_map do |keyword|
     runs = keyword.split(/\\[dDsSwW]|\[[^\]]*\][*+?]?|\.[*+?]|(?<!\\)[*+?]|(?<!\\)\./)
-    runs.map { |run| run.gsub(/\\(.)/, '\1') }.max_by(&:length).strip
+    runs.map { |run| run.gsub(/\\(.)/, '\1') }.max_by(&:length)&.strip
   end.uniq(&:downcase)
 end
 
 def expand_groups(alternative)
-  group = alternative.match(/\(([^()]*)\)/)
+  group = alternative.match(/\(([^()]*)\)(\?)?/)
   return [alternative] unless group
 
-  group[1].split("|").flat_map do |choice|
+  choices = group[1].split("|")
+  choices << "" if group[2]
+  choices.flat_map do |choice|
     expand_groups(group.pre_match + choice + group.post_match)
   end
 end
 
 def crawler_entries
   read_source("crawler-user-agents.json").flat_map do |entry|
-    tag = CATEGORY_BY_TAG.keys.find { |known_tag| entry["tags"].include?(known_tag) }
+    tags = entry["tags"] || []
+    tag = CATEGORY_BY_TAG.each_key.find { |known_tag| tags.include?(known_tag) }
     names = pattern_keywords(entry["pattern"])
     keywords = names.map(&:downcase)
     instances = entry["instances"]
@@ -178,7 +181,7 @@ def merged_entries
       entry_by_keyword[entry[:keyword]] = entry
     else
       known[:name] = entry[:name]
-      known[:category] = entry[:category] if known[:category] == "ai_crawler"
+      known[:category] = entry[:category] if known[:category].nil? || known[:category] == "ai_crawler"
     end
   end
   CATEGORY_BY_KEYWORD.each do |keyword, category|
@@ -252,7 +255,10 @@ def write_categories(entry_by_keyword, curated_bots, synced)
     category = curated_category(keyword, entry_by_keyword)
     keywords_by_category[category] << keyword if category
   end
-  synced.each_key { |keyword| keywords_by_category[entry_by_keyword[keyword][:category]] << keyword }
+  synced.each_key do |keyword|
+    category = entry_by_keyword.fetch(keyword)[:category]
+    keywords_by_category[category] << keyword if category
+  end
   entry_by_keyword.each_value do |entry|
     keywords_by_category[entry[:category]] << entry[:keyword] if NOT_BOT_CATEGORIES.include?(entry[:category])
   end
@@ -269,4 +275,5 @@ curated_bots = YAML.safe_load(curated_section) || {}
 synced = synced_bots(entry_by_keyword, curated_bots)
 write_bots(synced)
 write_categories(entry_by_keyword, curated_bots, synced)
-puts "#{curated_bots.size} curated bots, #{synced.size} synced, #{entry_by_keyword.size} keywords categorized"
+categorized = entry_by_keyword.count { |_keyword, entry| entry[:category] }
+puts "#{curated_bots.size} curated bots, #{synced.size} synced, #{categorized} keywords categorized"

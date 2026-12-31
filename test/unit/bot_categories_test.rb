@@ -57,6 +57,11 @@ class BotCategoriesTest < Minitest::Test
     "+https://perplexity.ai/perplexity-user)" => [:ai_assistant, "Perplexity-User"],
     "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)" =>
       [:ai_crawler, "Meta-ExternalAgent"],
+    "ClarityBot/9.0" => [:search_engine_optimization, "ClarityBot"],
+    "Flyriverbot/1.1" => [:ai_crawler, "Flyriverbot"],
+    "ScoutJet" => [:search_engine_optimization, "ScoutJet"],
+    "TactiScout/recruit" => [:search_engine_optimization, "TactiScout"],
+    "Expanse" => [:scanner, "Expanse"],
     "Mozilla/5.0 (compatible; Google-Ads-Conversions)" => [:advertising_and_marketing, "Google-Ads-Conversions"],
     "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" =>
       [:search_engine_crawler, "Google Bot"],
