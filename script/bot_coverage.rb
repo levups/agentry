@@ -35,7 +35,7 @@ upstream_bots = answers(ARGV.fetch(0), user_agents, "bot?")
 agentry_bots = answers(File.join(ROOT, "lib"), user_agents, "bot?")
 agentry_categories = answers(File.join(ROOT, "lib"), user_agents, "bot.category")
 
-rows = user_agents.each_index.group_by { category_by_user_agent[user_agents[_1]] }.sort.map do |category, indexes|
+rows = user_agents.each_index.group_by { category_by_user_agent[user_agents[_1]] || "uncategorized" }.sort.map do |category, indexes|
   {"category" => category, "user_agents" => indexes.size,
    "upstream_bots" => indexes.count { upstream_bots[_1] },
    "agentry_bots" => indexes.count { agentry_bots[_1] },
@@ -44,7 +44,7 @@ end
 total = rows.first.keys.drop(1).to_h { |column| [column, rows.sum { _1[column] }] }
 
 recent_user_agents = read_source("crawler-user-agents.json")
-  .select { (_1["addition_date"] || "") >= RECENT_SINCE && !_1["tags"].intersect?(NOT_CRAWLER_TAGS) }
+  .select { (_1["addition_date"] || "") >= RECENT_SINCE && !_1["tags"]&.intersect?(NOT_CRAWLER_TAGS) }
   .flat_map { _1["instances"] }.uniq
 recent_crawlers = {
   "added_since" => RECENT_SINCE.tr("/", "-"), "left_out_tags" => NOT_CRAWLER_TAGS,

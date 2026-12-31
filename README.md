@@ -24,9 +24,8 @@ answers to the old names, so code written for browser runs on it as it is (see
 
 - It answers in 17 µs per request instead of 110 µs with browser 6.2.0, and in 1.7 µs for a user agent the process
   has seen before (Ruby 4.0.10 with YJIT, see [Performance](#performance)).
-- Its list of bots is updated every week. Of the 883 crawler user agents added to
-  [crawler-user-agents](https://github.com/monperrus/crawler-user-agents) since 2024 (test drivers and scanners
-  left out), browser misses 354 and Agentry 11.
+- Every week, a pull request updates the list of bots and their IP ranges. The
+  [coverage table](https://levups.github.io/agentry/bots.html#coverage) shows how many recent crawlers each gem detects.
 - It says what kind of bot sent the request: an AI crawler, a search engine, an assistant fetching a page for a
   person, a vulnerability scanner.
 - It can check that a request claiming to be Googlebot, Bingbot or GPTBot comes from the IP addresses Google,
@@ -304,10 +303,9 @@ for a coding agent to make it. Class names change even where code keeps calling 
 reads `Agentry::Chrome`. Agentry 4 ships the same `browser/*` files as the browser gem, so it cannot share a
 bundle with it, for example through a dependency that still needs browser; Agentry 5 drops those files.
 
-Some answers change from the day you switch, because of the fresher bot list: 600 user agents of the corpus that
-browser took for people are bots in Agentry, so analytics that leave bots out will count fewer visitors, and 792
-user agents that browser called `Generic Bot` get a real name. No browser, platform or device answer changes, and
-test drivers still are not bots.
+The [migration guide](https://levups.github.io/agentry/migration.html) counts the user agents that switch from
+people to bots or get a name in place of `Generic Bot`. Analytics that leave bots out will count fewer visitors.
+No browser, platform or device answer changes, and test drivers still are not bots.
 
 To go back, remove the calls to what browser does not have (`cache_size=`, the `headers:` argument,
 `bot.category`, `bot.ai?`, `bot.user_triggered?`, `bot.verified?`, `cloudflare`), bring back the browser names of

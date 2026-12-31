@@ -42,6 +42,7 @@ check_http: Nagios monitor
 checkly: Checkly
 chrome-lighthouse: Chrome-Lighthouse
 cipacrawler: CipaCrawler
+claritybot/: ClarityBot
 cliqzbot: Cliqzbot
 cloudflare: CloudFlare-AlwaysOnline
 cmradar/0.1: CMRadar/0.1
@@ -73,6 +74,7 @@ everyonesocialbot: EveryoneSocial
 evrinid: Evri bot
 exabot: Exalead's bot
 exaleadcloudview: ExaleadCloudView
+expanse: Expanse
 ez publish: eZ Publish Link Validator
 facebookexternalhit: Facebook Bot
 facebot: Facebook Bot
@@ -80,6 +82,7 @@ feedburner: RSS bot
 feedfetcher-google: Google Feedfetcher
 findxbot: Findxbot
 flipboardproxy: FlipboardProxy
+flyriverbot: Flyriverbot
 friendfeedbot: FriendFeed
 fyrebot: Fyrebot
 garlik: GarlikCrawler
@@ -201,6 +204,7 @@ relateiq: RelateIQ
 riddler: Riddler Bot
 rogerbot: SeoMoz spider
 rssmicro: RSS/Atom Feed Robot (rssmicro.com)
+scoutjet: ScoutJet
 scouturlmonitor: ScoutURLMonitor
 scrapy: Scrapy
 screaming frog seo spider: Screaming Frog SEO Spider
@@ -235,6 +239,7 @@ sputnikbot: SputnikBot
 squider: Squider
 statuscake: StatusCake
 swiftbot: Swiftype Bot
+tactiscout/: TactiScout
 tangibleebot: TangibleeBot
 teeraid: TeeRaidBot
 test certificate info: C http library?
@@ -365,7 +370,9 @@ agi agent: AGI Agent
 ahrefssiteaudit: AhrefsSiteAudit
 ai2bot: AI2Bot
 aihitbot: aiHitBot
+aimanagedagents-agent: AIManagedAgents-Agent
 aiohttp: aiohttp
+aireadablebot: AIReadableBot
 aisearchbot: AISearchBot
 aiwebindex: AIWebIndex
 akismetbot: AkismetBot
@@ -388,6 +395,7 @@ amzn-user: Amzn-User
 andibot: Andibot
 anomura: Anomura
 antibot: antibot
+anubis-ogtag-fetcher: Anubis-OGTag-Fetcher
 anyevent: AnyEvent
 apercite: Apercite
 apifybot: ApifyBot
@@ -421,6 +429,7 @@ automaton: Automaton
 awario: Awario
 awesomecrawler: awesomecrawler
 axios: axios
+azure traffic manager: Azure Traffic Manager
 azureai-searchbot: AzureAI-SearchBot
 b2b bot: B2B Bot
 backlinkcrawler: backlinkcrawler
@@ -523,7 +532,7 @@ cirrusexplorer: CirrusExplorer
 cispa webcrawler: CISPA Webcrawler
 citeseerxbot: citeseerxbot
 citoid: Citoid
-claritybot/: ClarityBot
+claritybot: ClarityBot
 classla-web: CLASSLA-web
 claude-agent: Claude-Agent
 claude-code: Claude-Code
@@ -548,6 +557,7 @@ commafeed: CommaFeed
 companybook-crawler: Companybook-Crawler
 content crawler spider: content crawler spider
 contentkingapp: contentkingapp
+contentsquare static resource scraper: ContentSquare Static Resource Scraper
 contextad bot: ContextAd Bot
 contextualbot: ContextualBot
 contxbot: contxbot
@@ -558,6 +568,7 @@ cookiebot: Cookiebot
 cookiehub bot: CookieHub Bot
 cookiehubscan: CookieHubScan
 cookiehubverify: CookieHubVerify
+cookierocksbot: CookieRocksBot
 cookieyesbot: CookieYesbot
 corporama matcher: Corporama matcher
 cotoyogi: Cotoyogi
@@ -591,11 +602,13 @@ dark visitor: Dark Visitor
 daspeedbot: DaspeedBot
 datadog agent: Datadog Agent
 datadog synthetic: Datadog Synthetic
+datadog/synthetic: Datadog/Synthetic
 datadogsynthetics: DatadogSynthetics
 dataforseobot: DataForSeoBot
 dataprovider.com: Dataprovider.com
 datenbank crawler: Datenbank Crawler
 dazzle bluesky bot: Dazzle BlueSky Bot
+dcard-link-preview-bot: Dcard-link-preview-bot
 dcrawl: dcrawl
 dead link checker: Dead Link Checker
 deadlinkchecker: deadlinkchecker
@@ -610,6 +623,7 @@ df bot: DF Bot
 digg deeper: Digg Deeper
 digicert dcv: DigiCert DCV
 digincore bot: Digincore bot
+digitalocean uptime probe: DigitalOcean Uptime Probe
 dingtalkbot-linkservice: DingTalkBot-LinkService
 dirbuster: dirBuster
 discobot: discobot
@@ -649,6 +663,7 @@ easybill-importmanager: easybill-ImportManager
 easycron/: EasyCron
 easydns monitoring: easyDNS Monitoring
 ec2linkfinder: ec2linkfinder
+echelongraphbot: EchelonGraphBot
 echobot bot: Echobot Bot
 echoboxbot: EchoboxBot
 ecovadissustainabilitybot: EcoVadisSustainabilityBot
@@ -663,6 +678,7 @@ elmahio-uptimebot: elmahio-uptimebot
 emailwolf: EmailWolf
 emoney advisor: eMoney Advisor
 emoneybot: eMoneyBot
+enfiladebot: EnfiladeBot
 epicbot: epicbot
 epivozcrawler: EpivozCrawler
 erepublik.tools: eRepublik.tools
@@ -677,7 +693,6 @@ evouptimebot: EvoUptimeBot
 exasearchbot: ExaSearchBot
 exauser: ExaUser
 exodusmovement: ExodusMovement
-expanse: Expanse
 experibot: Experibot
 extecontextcrawl: ExteContextCrawl
 extlinksbot: ExtLinksBot
@@ -729,9 +744,10 @@ flamingo_searchengine: Flamingo_SearchEngine
 fleebsbot: FleebsBot
 flipboardrss: FlipboardRSS
 fluffy: fluffy
-flyriverbot: Flyriverbot
+fluxerbot: Fluxerbot
 foregenix: Foregenix
 fr-crawler: fr-crawler
+freeserpaibot: FreeSerpAIBot
 freespoke/: Freespoke
 freshbot: Freshbot
 freshpingbot: FreshpingBot
@@ -756,7 +772,9 @@ geedoproductsearch: GeedoProductSearch
 geedoshopproductfinder: GeedoShopProductFinder
 geisthaus-pagefetcher: GeistHaus-PageFetcher
 gemini-deep-research: Gemini-Deep-Research
+generalretrievalbot: GeneralRetrievalBot
 genomecrawlerd: GenomeCrawlerd
+geordybot/: GeordyBot
 getthit.com: getthit.com
 gg peekbot: GG PeekBot
 giftedvisitor scan: GIFTEDVISITOR SCAN
@@ -767,6 +785,7 @@ globalwebsearch: GlobalWebSearch
 gluten free crawler/: Gluten Free Crawler
 gnam gnam spider: gnam gnam spider
 gnowitnewsbot: GnowitNewsbot
+godaddy-uptimemonitoring: GoDaddy-UptimeMonitoring
 golfe/: Golfe
 goodreads: Goodreads
 goodzer: Goodzer
@@ -819,6 +838,7 @@ happywing: HappyWing
 hardenize: Hardenize
 harkbot: HarkBot
 harsilbot/: harsilbot
+hatchfeed: HatchFeed
 hatena: Hatena
 hawaiibot: HawaiiBot
 hcardvalidator: hCardValidator
@@ -849,6 +869,7 @@ ias crawler: IAS crawler
 iaskbot: iAskBot
 iaskspider: iaskspider
 ibm crawler: IBM Crawler
+ibou-search: ibou-search
 iboubot: IbouBot
 icbot/: ICBot
 icc-crawler: ICC-Crawler
@@ -871,9 +892,11 @@ indy library: Indy Library
 inetdex-bot: INETDEX-BOT
 infoobot: infoobot
 infosifter: InfoSifter
+inline-check/: Inline-Check
 innguma/: Innguma
 innologica: Innologica
 inoreader: inoreader
+instawp: InstaWP
 integromat/: Integromat
 integromedb: integromedb
 intelium_bot: intelium_bot
@@ -962,10 +985,12 @@ linkpadbot: LinkpadBot
 linkreader/: linkReader
 linksindexerbot/: LinksIndexerBot
 linktiger: LinkTiger
+linkup-user: Linkup-User
 linkupbot: LinkupBot
 linkwalker/: LinkWalker
 listgembot: ListGemBot
 loc.gov/programs/web-archiving: loc.gov/programs/web-archiving
+localindexbot: LocalindexBot
 logicmonitor: LogicMonitor
 loomlybot: LoomlyBot
 loopimprovements.com: loopimprovements.com
@@ -1012,6 +1037,7 @@ metaiab facebook: MetaIAB Facebook
 metainspector: MetaInspector
 metajobbot: MetaJobBot
 metorik: Metorik
+metricsmine/: metricsmine
 mgidbot: MgidBot
 microsoftpreview/: MicrosoftPreview
 mindupbot: mindUpBot
@@ -1147,6 +1173,7 @@ owler (ows.eu: Owler (ows.eu
 owler-w: OWLer-W
 page-preview-tool: page-preview-tool
 page2rss: page2rss
+pagefreezer: PageFreezer
 pagepeeker/: PagePeeker
 pagespeed/: Pagespeed
 pagething: PageThing
@@ -1155,6 +1182,7 @@ pangubot: PanguBot
 panscient: Panscient
 paqlebot/: Paqlebot
 parse.ly scraper/: parse.ly scraper
+parsebot/: Parsebot
 parselysharesbot: ParselySharesBot
 payhawk invoice fetching agent: Payhawk Invoice Fetching Agent
 paypal/: PayPal
@@ -1241,6 +1269,7 @@ revvimgort/: RevvimGort
 reward-gateway: reward-gateway
 ridderbot: RidderBot
 rigor): Rigor)
+riverbot: RiverBot
 rivva: Rivva
 robotschecker/: RobotsChecker
 rsiteauditor: RSiteAuditor
@@ -1263,11 +1292,12 @@ sandobacrawler/: SandobaCrawler
 sansec security monitor/: Sansec Security Monitor
 sbintuitionsbot: SBIntuitionsBot
 sbl-bot: SBL-BOT
+scanmyseo/: ScanMySEO
 schema-markup-validator: Schema-Markup-Validator
 scoop.it/: Scoop.it
 scooterza: ScooterZA
 scope3: Scope3
-scoutjet: ScoutJet
+scout: Scout
 scrapeherobot/: ScrapeheroBot
 scraping@nytimes.com: scraping@nytimes.com
 screeenly-bot: screeenly-bot
@@ -1284,6 +1314,7 @@ securityheaders: SecurityHeaders
 seekbot: Seekbot
 seekport: Seekport
 seewithkids: seewithkids
+seltzsitemapfetcher: SeltzSitemapFetcher
 semaltbot/: semaltbot
 semantic-visions: semantic-visions
 semanticscholarbot: SemanticScholarBot
@@ -1311,6 +1342,7 @@ seznamhomepagecrawler/: SeznamHomepageCrawler
 sfdc-callout/: SFDC-Callout
 shap-user: Shap-User
 shapbot: ShapBot
+shareaholic: Shareaholic
 shopify-captain-hook: Shopify-Captain-Hook
 shortpixel: ShortPixel
 shortwave image fetcher: Shortwave Image Fetcher
@@ -1322,6 +1354,8 @@ simplescraper: SimpleScraper
 sincerasyntheticuser/: SinceraSyntheticUser
 sindresorhus/got: sindresorhus/got
 sindup: Sindup
+site-monitor-scan/: site-monitor-scan
+site-monitor/: site-monitor
 site24x7: Site24x7
 siteauditbot/: SiteAuditBot
 sitebot: sitebot
@@ -1347,6 +1381,7 @@ snap url preview service: Snap URL Preview Service
 snapurlpreview/: SnapURLPreview
 snipcart/: Snipcart
 software-security-research: Software-Security-Research
+sofya-user: Sofya-User
 solarwinds/: solarwinds
 sora pos/: Sora POS
 sosospider: Sosospider
@@ -1378,6 +1413,7 @@ stripe/: Stripe
 sucuri: Sucuri
 summalybot: SummalyBot
 summify: summify
+sunrisetranscriptionreach: SunriseTranscriptionReach
 supabase paired crawler: Supabase Paired Crawler
 superfeedr: Superfeedr
 surdotlybot: SurdotlyBot
@@ -1393,7 +1429,6 @@ synthesibot: SynthesiBot
 synthetic-monitoring-agent/: synthetic-monitoring-agent
 sysomos: Sysomos
 t3versionsbot: t3versionsBot
-tactiscout/: TactiScout
 tagoobot: tagoobot
 taragroup intelligent bot: TaraGroup Intelligent Bot
 tavilybot: TavilyBot
@@ -1552,6 +1587,7 @@ xai-grok: xAI-Grok
 xing bot: Xing Bot
 xml sitemaps generator: XML Sitemaps Generator
 xovionpagecrawler: XoviOnpageCrawler
+xpanse: Xpanse
 xy-archive-compliance: XY-Archive-Compliance
 yahoo ad monitoring: Yahoo Ad monitoring
 yahoo link preview: Yahoo Link Preview
@@ -1569,7 +1605,6 @@ yokoygroupag/: YokoyGroupAG
 yoozbot: yoozBot
 youdaobot: YoudaoBot
 yuuperbot: Yuuperbot
-zapier: Zapier
 zealbot: Zealbot
 zebra-v2-bot: zebra-v2-bot
 zenback bot: zenback bot

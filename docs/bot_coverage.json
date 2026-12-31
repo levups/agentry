@@ -28,31 +28,31 @@
     },
     {
       "category": "ai_assistant",
-      "user_agents": 38,
+      "user_agents": 39,
       "upstream_bots": 20,
-      "agentry_bots": 37,
-      "agentry_categorized": 37
+      "agentry_bots": 38,
+      "agentry_categorized": 38
     },
     {
       "category": "ai_crawler",
-      "user_agents": 187,
-      "upstream_bots": 151,
-      "agentry_bots": 184,
-      "agentry_categorized": 184
+      "user_agents": 197,
+      "upstream_bots": 160,
+      "agentry_bots": 194,
+      "agentry_categorized": 194
     },
     {
       "category": "ai_search",
-      "user_agents": 45,
-      "upstream_bots": 36,
-      "agentry_bots": 44,
-      "agentry_categorized": 43
+      "user_agents": 51,
+      "upstream_bots": 40,
+      "agentry_bots": 50,
+      "agentry_categorized": 49
     },
     {
       "category": "archiver",
-      "user_agents": 68,
-      "upstream_bots": 50,
-      "agentry_bots": 68,
-      "agentry_categorized": 68
+      "user_agents": 69,
+      "upstream_bots": 51,
+      "agentry_bots": 69,
+      "agentry_categorized": 69
     },
     {
       "category": "browser_automation",
@@ -63,59 +63,66 @@
     },
     {
       "category": "feed_fetcher",
-      "user_agents": 92,
-      "upstream_bots": 40,
-      "agentry_bots": 91,
-      "agentry_categorized": 91
+      "user_agents": 93,
+      "upstream_bots": 41,
+      "agentry_bots": 92,
+      "agentry_categorized": 92
     },
     {
       "category": "http_library",
-      "user_agents": 103,
-      "upstream_bots": 68,
-      "agentry_bots": 102,
-      "agentry_categorized": 102
+      "user_agents": 104,
+      "upstream_bots": 69,
+      "agentry_bots": 103,
+      "agentry_categorized": 103
     },
     {
       "category": "monitoring_and_analytics",
-      "user_agents": 261,
-      "upstream_bots": 141,
-      "agentry_bots": 259,
-      "agentry_categorized": 257
+      "user_agents": 276,
+      "upstream_bots": 147,
+      "agentry_bots": 274,
+      "agentry_categorized": 272
     },
     {
       "category": "page_preview",
-      "user_agents": 136,
-      "upstream_bots": 110,
-      "agentry_bots": 135,
-      "agentry_categorized": 133
+      "user_agents": 142,
+      "upstream_bots": 114,
+      "agentry_bots": 141,
+      "agentry_categorized": 139
     },
     {
       "category": "scanner",
-      "user_agents": 108,
-      "upstream_bots": 46,
-      "agentry_bots": 106,
-      "agentry_categorized": 106
+      "user_agents": 109,
+      "upstream_bots": 48,
+      "agentry_bots": 108,
+      "agentry_categorized": 108
     },
     {
       "category": "search_engine_crawler",
-      "user_agents": 418,
-      "upstream_bots": 384,
-      "agentry_bots": 417,
-      "agentry_categorized": 406
+      "user_agents": 419,
+      "upstream_bots": 385,
+      "agentry_bots": 418,
+      "agentry_categorized": 407
     },
     {
       "category": "search_engine_optimization",
-      "user_agents": 685,
-      "upstream_bots": 481,
-      "agentry_bots": 674,
-      "agentry_categorized": 671
+      "user_agents": 689,
+      "upstream_bots": 485,
+      "agentry_bots": 678,
+      "agentry_categorized": 675
+    },
+    {
+      "category": "uncategorized",
+      "user_agents": 6,
+      "upstream_bots": 6,
+      "agentry_bots": 6,
+      "agentry_categorized": 3
     }
   ],
   "total": {
-    "user_agents": 2333,
-    "upstream_bots": 1643,
-    "agentry_bots": 2271,
-    "agentry_categorized": 2277
+    "user_agents": 2386,
+    "upstream_bots": 1682,
+    "agentry_bots": 2325,
+    "agentry_categorized": 2328
   },
   "recent_crawlers": {
     "added_since": "2024-01-01",
@@ -123,8 +130,8 @@
       "browser-automation",
       "scanner"
     ],
-    "user_agents": 883,
-    "upstream_bots": 529,
-    "agentry_bots": 872
+    "user_agents": 925,
+    "upstream_bots": 560,
+    "agentry_bots": 914
   }
 }

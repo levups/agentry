@@ -197,6 +197,7 @@ ai_crawler:
 - kimibot
 - laion-huggingface-processor
 - linkreader/
+- linkup-user
 - meta-externalagent
 - moonshotbot
 - mozilla-tabstack
@@ -209,10 +210,13 @@ ai_crawler:
 - perplexityuser
 - quillbot
 - qwenbot
+- riverbot
 - sbintuitionsbot
 - scrybot
+- seltzsitemapfetcher
 - semantic-visions
 - spider.com
+- sunrisetranscriptionreach
 - taragroup intelligent bot
 - the knowledge ai
 - thinkbot
@@ -232,9 +236,12 @@ ai_search:
 - azureai-searchbot
 - ccbot
 - channel3bot
+- claritybot
 - claude-searchbot
 - commoncrawl
 - exasearchbot
+- freeserpaibot
+- generalretrievalbot
 - google-extended
 - grokappandroid
 - grokbot
@@ -248,7 +255,9 @@ ai_search:
 - poseidon research crawler
 - querit-searchbot
 - queritbot
+- scout
 - shapbot
+- sofya-user
 - tavilybot
 - terra cotta
 - terracotta
@@ -285,6 +294,7 @@ archiver:
 - nlnz_iaharvester
 - nlux_iaharvester
 - offline explorer
+- pagefreezer
 - sitesucker
 - smarshbot
 - trove
@@ -393,6 +403,7 @@ http_library:
 - aiohttp
 - alittle client
 - amazon cloudfront
+- anubis-ogtag-fetcher
 - anyevent
 - apache-httpclient
 - apachebench
@@ -450,11 +461,13 @@ monitoring_and_analytics:
 - accessstatus
 - acquia optimize
 - activecomply
+- aimanagedagents-agent
 - alertsite
 - appinsights
 - appsignal
 - atvowbot
 - automaton
+- azure traffic manager
 - better uptime bot
 - betteruptimebot
 - binarycanary
@@ -477,6 +490,8 @@ monitoring_and_analytics:
 - chrome-lighthouse
 - cloudflare
 - cludo
+- contentsquare static resource scraper
+- cookierocksbot
 - corporama matcher
 - crazy egg
 - critical css bot
@@ -487,9 +502,11 @@ monitoring_and_analytics:
 - dark visitor
 - datadog agent
 - datadog synthetic
+- datadog/synthetic
 - datadogsynthetics
 - deepnoc
 - determ
+- digitalocean uptime probe
 - dmbrowser
 - dominicbot
 - dotcom-monitor
@@ -502,11 +519,13 @@ monitoring_and_analytics:
 - dubbotbot
 - easycron/
 - easydns monitoring
+- echelongraphbot
 - edgewatch
 - elb-healthchecker
 - elmah.io uptime monitoring
 - elmahio-uptimebot
 - emoney advisor
+- enfiladebot
 - evouptimebot
 - experibot
 - fastdast
@@ -518,6 +537,7 @@ monitoring_and_analytics:
 - freshbot
 - freshpingbot
 - genomecrawlerd
+- godaddy-uptimemonitoring
 - google page speed insights
 - google trust services
 - googlestackdrivermonitoring
@@ -534,6 +554,8 @@ monitoring_and_analytics:
 - hosttracker/
 - hydrozen.io
 - infosifter
+- inline-check/
+- instawp
 - internetvista monitor
 - irokez.cz monitoring
 - isdownbot/
@@ -601,6 +623,8 @@ monitoring_and_analytics:
 - serverdensity
 - silktide
 - sindup
+- site-monitor-scan/
+- site-monitor/
 - site24x7
 - siteimprove.com
 - sitelock
@@ -672,6 +696,7 @@ page_preview:
 - chatwork linkpreview
 - clickuplinkunfurler
 - dazzle bluesky bot
+- dcard-link-preview-bot
 - dingtalkbot-linkservice
 - discordbot
 - discourse forum onebox
@@ -682,6 +707,7 @@ page_preview:
 - facebot
 - fastmailua
 - flipboardproxy
+- fluxerbot
 - friendica
 - gg peekbot
 - github-camo
@@ -689,6 +715,7 @@ page_preview:
 - google web preview
 - googleimageproxy
 - groupmebot
+- hatchfeed
 - hatena
 - hatena::bookmark
 - iframely
@@ -716,6 +743,7 @@ page_preview:
 - quicklook
 - quora-bot
 - redditbot
+- shareaholic
 - shortlinktranslate
 - shortwave image fetcher
 - skypeuripreview
@@ -832,6 +860,7 @@ scanner:
 - wpscan
 - wpsec/
 - wtotem
+- xpanse
 - zgrab
 search_engine_crawler:
 - 360spider
@@ -912,6 +941,7 @@ search_engine_crawler:
 - grub.org
 - gsa-crawler
 - https://developers.google.com/+/web/snippet
+- ibou-search
 - iboubot
 - ichiro
 - imagesiftbot
@@ -1026,6 +1056,7 @@ search_engine_optimization:
 - agencyanalyticsbot
 - ahrefsbot
 - ahrefssiteaudit
+- aireadablebot
 - alienfarm
 - allorigins
 - anderspink
@@ -1162,6 +1193,7 @@ search_engine_optimization:
 - garlik
 - gdnplus.com
 - genieo
+- geordybot/
 - getthit.com
 - giftedvisitor scan
 - gingercrawler
@@ -1270,6 +1302,7 @@ search_engine_optimization:
 - metajobbot
 - metauri
 - metorik
+- metricsmine/
 - mindupbot
 - missinglettrbot/
 - mixnodecache/
@@ -1367,6 +1400,7 @@ search_engine_optimization:
 - rytebot
 - s4a-probe-bot/
 - sandobacrawler/
+- scanmyseo/
 - schema-markup-validator
 - scoop.it/
 - scoutjet
@@ -1514,7 +1548,6 @@ search_engine_optimization:
 - yokoygroupag/
 - yoozbot
 - yuuperbot
-- zapier
 - zebra-v2-bot
 - zenback bot
 - zendesk webhook
